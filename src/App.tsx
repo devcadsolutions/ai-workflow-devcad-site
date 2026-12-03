@@ -21,6 +21,7 @@ export default function App() {
   const [prefillNonce, setPrefillNonce] = useState(0);
 
   useEffect(() => {
+    if (import.meta.env.VITE_STATIC_SITE === 'true') return;
     let active = true;
     fetch('/api/content')
       .then((res) => (res.ok ? res.json() : null))

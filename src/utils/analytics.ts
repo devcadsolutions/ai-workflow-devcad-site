@@ -1,7 +1,7 @@
 import { isAllowlistedEvent, type AnalyticsEventName } from './workflowLogic';
 
 export function trackWorkflowEvent(event: AnalyticsEventName, category?: string): void {
-  if (!isAllowlistedEvent(event)) return;
+  if (import.meta.env.VITE_STATIC_SITE === 'true' || !isAllowlistedEvent(event)) return;
 
   const payload = JSON.stringify({
     event,

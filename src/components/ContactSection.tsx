@@ -108,6 +108,12 @@ export function ContactSection({
     }
 
     setErrors({});
+    if (import.meta.env.VITE_STATIC_SITE === 'true') {
+      const body = Object.entries(validation.sanitized)
+        .map(([key, value]) => `${key}: ${value}`).join('\n\n');
+      window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent('Workflow inquiry: ' + useCase)}&body=${encodeURIComponent(body)}`;
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -171,6 +177,7 @@ export function ContactSection({
           </h2>
           <p className="mt-2.5 text-[15px] leading-[1.55] text-[#393430]">
             Tell us what happens today, what tools you use, and where work gets stuck.
+            {import.meta.env.VITE_STATIC_SITE === 'true' && ' This opens a draft in your email app. Review it and press Send there; this website does not store your inquiry.'}
           </p>
 
           {submittedRef ? (
@@ -426,7 +433,7 @@ export function ContactSection({
                   disabled={submitting}
                   className="inline-flex items-center justify-center h-[51px] px-7 rounded-[10px] bg-[#333333] hover:bg-[#1c1a18] disabled:opacity-60 text-[#fffffe] text-[15px] font-medium whitespace-nowrap transition-all duration-150 hover:-translate-y-px active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b7955]"
                 >
-                  {submitting ? 'Sending workflow details...' : 'Send workflow details'}
+                  {import.meta.env.VITE_STATIC_SITE === 'true' ? 'Open email draft' : submitting ? 'Sending workflow details...' : 'Send workflow details'}
                 </button>
 
                 <a
