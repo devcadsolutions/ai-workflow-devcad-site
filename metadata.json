@@ -1,0 +1,6 @@
+{
+  "name": "AI Integration for Business | DevCad Solutions",
+  "description": "See how AI can help with inquiries, customer support, and internal knowledge. Explore sample workflows and discuss a pilot for your business.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
