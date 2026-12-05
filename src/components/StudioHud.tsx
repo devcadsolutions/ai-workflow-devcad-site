@@ -106,7 +106,7 @@ export function StudioHud({
   return (
     <>
       {/* Persistent Top Header Bar (3-zone Top Bar Contract) */}
-      <header className="fixed top-0 inset-x-0 z-20 h-14 px-5 sm:px-8 flex items-center justify-between gap-8 bg-black/92 border-b border-white/12 select-none">
+      <header className="fixed top-0 inset-x-0 z-20 h-14 px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-8 bg-black/92 border-b border-white/12 select-none">
         {/* Zone 1: Single-element Brand Wordmark */}
         <button
           type="button"
@@ -114,7 +114,7 @@ export function StudioHud({
             setMobileMenuOpen(false);
             onHomeClick();
           }}
-          className="min-h-11 px-2 inline-flex items-center text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.07em] text-white hover:text-white/80 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="min-h-11 px-1 sm:px-2 inline-flex items-center text-[10px] sm:text-[13px] font-medium uppercase tracking-[0.07em] text-white hover:text-white/80 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           {brandWordmark}
         </button>
@@ -142,7 +142,7 @@ export function StudioHud({
         </nav>
 
         {/* Zone 3: Single Primary Action (+ mobile menu toggle) */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -150,9 +150,9 @@ export function StudioHud({
               onInquiryToggle();
             }}
             aria-expanded={isInquiry}
-            className="min-h-11 px-4 py-1.5 rounded-[4px] bg-white text-[#111111] hover:bg-white/90 text-[12px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="min-h-11 px-2 sm:px-4 py-1.5 rounded-[4px] bg-white text-[#111111] hover:bg-white/90 text-[12px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            {isInquiry ? 'Close' : 'Start Pilot'}
+            {isInquiry ? 'Close' : 'Discuss workflow'}
           </button>
 
           <button
