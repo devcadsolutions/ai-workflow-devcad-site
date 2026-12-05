@@ -15,7 +15,7 @@ import {
   createShowcaseCardMaterial,
 } from './showcaseShaders';
 
-export type StudioOverlayMode = 'carousel' | 'profile' | 'full' | 'detail' | 'inquiry';
+export type StudioOverlayMode = 'carousel' | 'profile' | 'full' | 'detail' | 'inquiry' | 'cases';
 
 interface ShowcaseCanvasProps {
   items: UseCaseDocument[];
@@ -51,6 +51,7 @@ export function ShowcaseCanvas({
   onSelectWorkflow,
 }: ShowcaseCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const renderOnceRef = useRef<(() => void) | null>(null);
 
   const itemsRef = useRef(items);
   itemsRef.current = items;
@@ -88,6 +89,7 @@ export function ShowcaseCanvas({
       state.dragMoved = 0;
       state.hoveredCardIdx = -1;
     }
+    renderOnceRef.current?.();
   }, [overlayMode]);
 
   // Sync external activeIndex changes (e.g. HUD arrows or neighbor click)
@@ -104,6 +106,7 @@ export function ShowcaseCanvas({
       // Add subtle kinetic wave impulse when jumping via arrows/buttons
       state.impulseWave = Math.sign(delta || 1) * 0.65;
     }
+    renderOnceRef.current?.();
   }, [activeIndex]);
 
   useEffect(() => {
@@ -112,6 +115,7 @@ export function ShowcaseCanvas({
     const mountEl = container;
 
     const isSoftwareGl = detectSoftwareWebGL();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
       powerPreference: 'high-performance',
@@ -119,7 +123,7 @@ export function ShowcaseCanvas({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(mountEl.clientWidth || window.innerWidth, mountEl.clientHeight || window.innerHeight);
     renderer.setClearColor(0x000000, 1);
 
@@ -179,7 +183,7 @@ export function ShowcaseCanvas({
 
     const currentItems = itemsRef.current;
     currentItems.forEach((item, index) => {
-      const tex = createShowcaseCardTexture(item, index, maxAnisotropy);
+      const tex = createShowcaseCardTexture(item, index, maxAnisotropy, () => renderOnceRef.current?.());
       const mat = createShowcaseCardMaterial(tex);
       const mesh = new THREE.Mesh(cardGeo, mat);
       mesh.userData = { cardIndex: index };
@@ -232,6 +236,12 @@ export function ShowcaseCanvas({
       const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const step = THREE.MathUtils.clamp(raw * 0.0042, -1.35, 1.35);
       s.target += step;
+      if (prefersReducedMotion) {
+        const snapped = resolveDirectionalSnap(s.gestureAnchor, s.target, 0.14);
+        s.target = snapped;
+        s.gestureAnchor = snapped;
+      }
+      renderOnceRef.current?.();
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -256,6 +266,7 @@ export function ShowcaseCanvas({
         const dx = e.clientX - s.dragStartX;
         s.dragMoved = Math.max(s.dragMoved, Math.abs(dx));
         s.target = s.dragStartTarget - dx * 0.0052;
+        renderOnceRef.current?.();
       }
 
       if (overlayModeRef.current === 'carousel') {
@@ -318,6 +329,7 @@ export function ShowcaseCanvas({
         s.target = snapped;
         s.gestureAnchor = snapped;
       }
+      renderOnceRef.current?.();
     };
 
     const onPointerCancel = () => {
@@ -327,6 +339,7 @@ export function ShowcaseCanvas({
       const snapped = resolveDirectionalSnap(s.gestureAnchor, s.target, 0.14);
       s.target = snapped;
       s.gestureAnchor = snapped;
+      renderOnceRef.current?.();
     };
 
     const canvasEl = renderer.domElement;
@@ -345,13 +358,15 @@ export function ShowcaseCanvas({
       camera.position.z = baseCamZ;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
+      renderOnceRef.current?.();
     };
     window.addEventListener('resize', onResize);
 
     // Animation loop with software-WebGL afterDraw() pacing
     let disposed = false;
     let frameId = 0;
+    let staticFramePending = false;
     let lastTime = performance.now();
     let elapsed = 0;
     let overlayDimSmooth = 1;
@@ -389,15 +404,21 @@ export function ShowcaseCanvas({
       if (disposed) return;
 
       const now = performance.now();
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const dt = prefersReducedMotion ? 1 : Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
-      elapsed += dt;
+      if (prefersReducedMotion) elapsed = 0;
+      else elapsed += dt;
 
       const s = scrollStateRef.current;
       const count = cardEntries.length;
       const mode = overlayModeRef.current;
 
       // Magnetic directional settle toward whole slot once wheel settles
+      if (prefersReducedMotion && !s.isDragging) {
+        const snapDest = resolveDirectionalSnap(s.gestureAnchor, s.target, 0.14);
+        s.target = snapDest;
+        s.gestureAnchor = snapDest;
+      }
       if (!s.isDragging && Math.abs(s.target - Math.round(s.target)) > 0.001) {
         if (now - s.lastWheelAt > 240) {
           const snapDest = resolveDirectionalSnap(s.gestureAnchor, s.target, 0.14);
@@ -410,33 +431,33 @@ export function ShowcaseCanvas({
       }
 
       const prevCurrent = s.current;
-      s.current = THREE.MathUtils.damp(s.current, s.target, 7.5, dt);
+      s.current = prefersReducedMotion ? s.target : THREE.MathUtils.damp(s.current, s.target, 7.5, dt);
       const instantVelocity = (s.current - prevCurrent) / Math.max(0.004, dt);
-      s.impulseWave = THREE.MathUtils.damp(s.impulseWave, 0, 5.5, dt);
-      s.velocity = THREE.MathUtils.damp(
+      s.impulseWave = prefersReducedMotion ? 0 : THREE.MathUtils.damp(s.impulseWave, 0, 5.5, dt);
+      s.velocity = prefersReducedMotion ? 0 : THREE.MathUtils.damp(
         s.velocity,
         instantVelocity * 0.34 + s.impulseWave,
         9.0,
         dt,
       );
-      const waveStrength = computeCarouselWaveStrength(s.velocity);
+      const waveStrength = prefersReducedMotion ? 0 : computeCarouselWaveStrength(s.velocity);
 
       // Smooth overlay transitions
-      const targetDim = mode === 'carousel' ? 1.0 : mode === 'detail' || mode === 'inquiry' ? 0.18 : 0.34;
-      overlayDimSmooth = THREE.MathUtils.damp(overlayDimSmooth, targetDim, 6.5, dt);
+      const targetDim = mode === 'carousel' ? 1.0 : mode === 'detail' || mode === 'inquiry' || mode === 'cases' ? 0.18 : 0.34;
+      overlayDimSmooth = prefersReducedMotion ? targetDim : THREE.MathUtils.damp(overlayDimSmooth, targetDim, 6.5, dt);
 
       const targetLensOpacity = mode === 'profile' || mode === 'full' ? 1.0 : 0.0;
       const targetLensMode = mode === 'full' ? 2.0 : 1.0;
       const targetLensScale = mode === 'profile' ? 1.0 : mode === 'full' ? 1.24 : 0.78;
-      lensOpacitySmooth = THREE.MathUtils.damp(lensOpacitySmooth, targetLensOpacity, 6.5, dt);
-      lensModeSmooth = THREE.MathUtils.damp(lensModeSmooth, targetLensMode, 5.5, dt);
-      lensScaleSmooth = THREE.MathUtils.damp(lensScaleSmooth, targetLensScale, 6.5, dt);
+      lensOpacitySmooth = prefersReducedMotion ? targetLensOpacity : THREE.MathUtils.damp(lensOpacitySmooth, targetLensOpacity, 6.5, dt);
+      lensModeSmooth = prefersReducedMotion ? targetLensMode : THREE.MathUtils.damp(lensModeSmooth, targetLensMode, 5.5, dt);
+      lensScaleSmooth = prefersReducedMotion ? targetLensScale : THREE.MathUtils.damp(lensScaleSmooth, targetLensScale, 6.5, dt);
 
       // Update camera gentle parallax
-      const targetCamX = s.hoverPointerX * 0.24 * overlayDimSmooth;
-      const targetCamY = 0.25 + s.hoverPointerY * 0.12 * overlayDimSmooth;
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 4.5, dt);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 4.5, dt);
+      const targetCamX = prefersReducedMotion ? 0 : s.hoverPointerX * 0.24 * overlayDimSmooth;
+      const targetCamY = prefersReducedMotion ? 0.25 : 0.25 + s.hoverPointerY * 0.12 * overlayDimSmooth;
+      camera.position.x = prefersReducedMotion ? targetCamX : THREE.MathUtils.damp(camera.position.x, targetCamX, 4.5, dt);
+      camera.position.y = prefersReducedMotion ? targetCamY : THREE.MathUtils.damp(camera.position.y, targetCamY, 4.5, dt);
       camera.lookAt(0, -0.05, 0);
 
       // Update floor grid uniforms
@@ -463,7 +484,7 @@ export function ShowcaseCanvas({
         entry.mesh.rotation.y = -rel * 0.16;
 
         const targetHover = s.hoveredCardIdx === i && mode === 'carousel' ? 1.0 : 0.0;
-        entry.hoverValue = THREE.MathUtils.damp(entry.hoverValue, targetHover, 8.0, dt);
+        entry.hoverValue = prefersReducedMotion ? 0 : THREE.MathUtils.damp(entry.hoverValue, targetHover, 8.0, dt);
 
         entry.mat.uniforms.uTime.value = elapsed;
         entry.mat.uniforms.uVelocity.value = waveStrength;
@@ -471,7 +492,10 @@ export function ShowcaseCanvas({
         entry.mat.uniforms.uHover.value = entry.hoverValue;
         entry.mat.uniforms.uFocusWeight.value = focusWeight;
         entry.mat.uniforms.uOverlayDim.value = overlayDimSmooth;
-        entry.mat.uniforms.uPointer.value.set(s.hoverPointerX, s.hoverPointerY);
+        entry.mat.uniforms.uPointer.value.set(
+          prefersReducedMotion ? 0 : s.hoverPointerX,
+          prefersReducedMotion ? 0 : s.hoverPointerY,
+        );
       }
 
       // Update refractive torus lens & inner black void portal
@@ -482,13 +506,13 @@ export function ShowcaseCanvas({
         const appliedScale = lensScaleSmooth * responsiveLensFactor;
         lensMesh.scale.setScalar(appliedScale);
         voidMesh.scale.setScalar(appliedScale * 1.04);
-        lensMesh.rotation.x = THREE.MathUtils.damp(
+        lensMesh.rotation.x = prefersReducedMotion ? 0 : THREE.MathUtils.damp(
           lensMesh.rotation.x,
           s.hoverPointerY * 0.14 + Math.sin(elapsed * 0.45) * 0.06,
           4.0,
           dt,
         );
-        lensMesh.rotation.y = THREE.MathUtils.damp(
+        lensMesh.rotation.y = prefersReducedMotion ? 0 : THREE.MathUtils.damp(
           lensMesh.rotation.y,
           s.hoverPointerX * 0.18 + Math.cos(elapsed * 0.35) * 0.06,
           4.0,
@@ -512,14 +536,26 @@ export function ShowcaseCanvas({
 
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) {
+      if (prefersReducedMotion) {
+        return;
+      } else if (isSoftwareGl) {
         afterDraw(tick);
       } else {
         frameId = requestAnimationFrame(tick);
       }
     }
 
-    if (isSoftwareGl) {
+    if (prefersReducedMotion) {
+      renderOnceRef.current = () => {
+        if (disposed || staticFramePending) return;
+        staticFramePending = true;
+        frameId = requestAnimationFrame(() => {
+          staticFramePending = false;
+          tick();
+        });
+      };
+      tick();
+    } else if (isSoftwareGl) {
       renderer.render(scene, camera);
       afterDraw(tick);
     } else {
@@ -528,6 +564,7 @@ export function ShowcaseCanvas({
 
     return () => {
       disposed = true;
+      renderOnceRef.current = null;
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
 

@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import type { UseCaseDocument, WorkflowId } from '../cms/types';
 
-import printImg from '../assets/images/print_display_studio_1796278677972.jpg';
-import dentalImg from '../assets/images/dental_clinic_suite_1796278678477.jpg';
-import retailImg from '../assets/images/retail_fulfillment_atelier_1796278678164.jpg';
-import knowledgeImg from '../assets/images/knowledge_archive_studio_1796278678444.jpg';
-import accountingImg from '../assets/images/accounting_ledger_desk_1796278679310.jpg';
-import aecImg from '../assets/images/aec_engineering_studio_1796278678004.jpg';
+import printImg from '../assets/images/print_display_studio_1796278677972.webp';
+import dentalImg from '../assets/images/dental_clinic_suite_1796278678477.webp';
+import retailImg from '../assets/images/retail_fulfillment_atelier_1796278678164.webp';
+import knowledgeImg from '../assets/images/knowledge_archive_studio_1796278678444.webp';
+import accountingImg from '../assets/images/accounting_ledger_desk_1796278679310.webp';
+import aecImg from '../assets/images/aec_engineering_studio_1796278678004.webp';
 
 const IMAGE_BY_WORKFLOW: Partial<Record<WorkflowId, string>> = {
   'sales-inquiry': printImg,

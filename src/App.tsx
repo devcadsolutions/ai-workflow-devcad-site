@@ -10,6 +10,7 @@ import { ProfileOverlay, type ProfileTab } from './components/ProfileOverlay';
 import { FullIndexOverlay } from './components/FullIndexOverlay';
 import { WorkflowDetailModal } from './components/WorkflowDetailModal';
 import { InquiryDrawer } from './components/InquiryDrawer';
+import { CaseStudiesOverlay } from './components/CaseStudiesOverlay';
 
 export default function App() {
   const [content, setContent] = useState<SiteContent>(SEED_SITE_CONTENT);
@@ -156,7 +157,15 @@ export default function App() {
         />
 
         <main>
-          <AnimatePresence>
+          {overlayMode === 'carousel' && (
+            <div className="sr-only" aria-live="polite">
+              <h1>Practical AI workflows that keep people in control</h1>
+              {activeWorkflow && (
+                <p>{activeWorkflow.sampleBusiness}: {activeWorkflow.title}. {activeWorkflow.plainOutcome}</p>
+              )}
+            </div>
+          )}
+          <AnimatePresence mode="wait">
             {overlayMode === 'profile' && (
               <ProfileOverlay
                 key="profile-overlay"
@@ -174,6 +183,14 @@ export default function App() {
                 key="full-overlay"
                 useCases={content.useCases}
                 onSelectWorkflow={handleOpenWorkflowDetail}
+              />
+            )}
+
+            {overlayMode === 'cases' && (
+              <CaseStudiesOverlay
+                key="case-studies-overlay"
+                onClose={() => setOverlayMode('carousel')}
+                onDiscuss={handleDiscussWorkflow}
               />
             )}
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, CheckCircle2, X } from 'lucide-react';
 import type { DemoScenarioDocument, UseCaseDocument } from '../cms/types';
@@ -7,6 +7,7 @@ import {
   mapUseCaseToDemoTab,
 } from '../utils/workflowLogic';
 import { WorkflowDiagramSection } from './WorkflowDiagramSection';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
 interface WorkflowDetailModalProps {
   workflow: UseCaseDocument;
@@ -24,6 +25,8 @@ export function WorkflowDetailModal({
   const [monthlyVolume, setMonthlyVolume] = useState(workflow.defaultMonthlyVolume);
   const [minutesSaved, setMinutesSaved] = useState(workflow.defaultMinutesSaved);
   const [showHumanGate, setShowHumanGate] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogAccessibility(dialogRef);
 
   const matchedScenario = useMemo(() => {
     const mappedId = mapUseCaseToDemoTab(workflow.id);
@@ -37,6 +40,8 @@ export function WorkflowDetailModal({
 
   return (
     <motion.div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`${workflow.sampleBusiness} workflow detail`}
@@ -61,7 +66,7 @@ export function WorkflowDetailModal({
           type="button"
           onClick={onClose}
           aria-label="Close detail sheet"
-          className="sticky top-5 float-right mr-5 mt-5 z-20 w-9 h-9 rounded-full bg-[#111111] hover:bg-[#333333] text-white inline-flex items-center justify-center transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          className="sticky top-5 float-right mr-5 mt-5 z-20 min-w-11 min-h-11 w-11 h-11 rounded-full bg-[#111111] hover:bg-[#333333] text-white inline-flex items-center justify-center transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

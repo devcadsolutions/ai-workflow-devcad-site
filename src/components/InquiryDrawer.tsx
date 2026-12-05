@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { ContactSection } from './ContactSection';
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
 interface InquiryDrawerProps {
   contactEmail: string;
@@ -19,8 +21,13 @@ export function InquiryDrawer({
   onInquiryStarted,
   onInquirySubmitted,
 }: InquiryDrawerProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogAccessibility(dialogRef, '#inquiry-name');
+
   return (
     <motion.div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Start a workflow pilot inquiry"
@@ -44,7 +51,7 @@ export function InquiryDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close inquiry form"
-          className="sticky top-5 float-right mr-5 mt-5 z-20 w-9 h-9 rounded-full bg-[#111111] hover:bg-[#333333] text-white inline-flex items-center justify-center transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+          className="sticky top-5 float-right mr-5 mt-5 z-20 min-w-11 min-h-11 w-11 h-11 rounded-full bg-[#111111] hover:bg-[#333333] text-white inline-flex items-center justify-center transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>

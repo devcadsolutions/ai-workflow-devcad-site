@@ -26,14 +26,13 @@ export function ProfileOverlay({
 
   return (
     <motion.div
-      role="dialog"
-      aria-modal="true"
+      role="region"
       aria-label="DevCad Solutions profile and process"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8, pointerEvents: 'none' }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-10 flex items-center justify-center px-6 pt-24 pb-20 overflow-y-auto"
+      className="fixed inset-0 z-10 flex flex-col items-center justify-start px-6 pt-20 pb-20 overflow-y-auto sm:justify-center sm:pt-24 max-sm:bg-black/85"
     >
       <div className="w-full max-w-[540px] text-center text-white">
         {/* Minimal Profile Switch Tabs */}
@@ -56,7 +55,7 @@ export function ProfileOverlay({
               role="tab"
               aria-selected={activeTab === key}
               onClick={() => onTabChange(key)}
-              className={`transition-colors pb-1 border-b ${
+              className={`min-h-11 px-2 transition-colors pb-1 border-b focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 activeTab === key
                   ? 'text-white border-white/80'
                   : 'text-white/45 border-transparent hover:text-white/80'
@@ -152,7 +151,7 @@ export function ProfileOverlay({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : faq.id)}
-                    className="w-full flex items-center justify-between gap-3 py-1 text-left text-[14px] font-medium text-white hover:text-white/80"
+                    className="w-full min-h-11 px-2 flex items-center justify-between gap-3 py-1 text-left text-[14px] font-medium text-white hover:text-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
@@ -178,27 +177,27 @@ export function ProfileOverlay({
           <button
             type="button"
             onClick={onStartPilot}
-            className="text-white hover:text-[#d4944c] transition-colors"
+            className="min-h-11 px-2 inline-flex items-center text-white hover:text-[#d4944c] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             START PILOT
           </button>
           <button
             type="button"
             onClick={onOpenFullIndex}
-            className="text-white/70 hover:text-white transition-colors"
+            className="min-h-11 px-2 inline-flex items-center text-white/70 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             ALL WORKFLOWS
           </button>
           <a
             href={`mailto:${content.contactEmail}`}
-            className="text-white/70 hover:text-white transition-colors"
+            className="min-h-11 px-2 inline-flex items-center text-white/70 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             EMAIL
           </a>
           <button
             type="button"
             onClick={onClose}
-            className="text-white/50 hover:text-white transition-colors"
+            className="min-h-11 px-2 inline-flex items-center text-white/50 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             BACK
           </button>

@@ -42,13 +42,16 @@ export function FullIndexOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, pointerEvents: 'none' }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-10 flex flex-col items-center justify-center px-6 py-24 overflow-y-auto"
+      role="region"
+      aria-label="Workflow index"
+      className="fixed inset-0 z-10 flex flex-col items-center justify-start px-6 pt-20 pb-24 overflow-y-auto lg:justify-center lg:py-24"
     >
+      <h1 className="sr-only">All practical AI workflows</h1>
       {/* Subtle Category Track */}
       <div
         role="group"
         aria-label="Filter workflow index by business type"
-        className="mb-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono uppercase tracking-[0.08em]"
+        className="mb-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] font-mono uppercase tracking-[0.08em] sm:mb-8 sm:gap-x-5 sm:gap-y-2"
       >
         {CATEGORIES.map((cat) => {
           const active = category === cat;
@@ -58,7 +61,7 @@ export function FullIndexOverlay({
               type="button"
               aria-pressed={active}
               onClick={() => setCategory(cat)}
-              className={`transition-colors ${
+              className={`min-h-11 px-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 active
                   ? 'text-white underline decoration-white/60 underline-offset-4'
                   : 'text-white/45 hover:text-white/85'
@@ -71,7 +74,7 @@ export function FullIndexOverlay({
       </div>
 
       {/* Centered Typographic Index (ref-jesper-full2.png aesthetic) */}
-      <div className="max-w-[920px] flex flex-wrap items-center justify-center gap-x-8 gap-y-5 text-center">
+      <div className="max-w-[920px] flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center sm:gap-x-8 sm:gap-y-5">
         {visible.map((item) => {
           const isDimmed = hoveredId !== null && hoveredId !== item.id;
           return (
@@ -82,7 +85,7 @@ export function FullIndexOverlay({
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setHoveredId(item.id)}
               onClick={() => onSelectWorkflow(item)}
-              className={`group text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
+              className={`group min-h-11 py-1 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 isDimmed ? 'opacity-35' : 'opacity-100'
               }`}
             >
