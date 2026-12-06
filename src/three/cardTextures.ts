@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import type { UseCaseDocument, WorkflowId } from '../cms/types';
+import type { WorkflowId } from '../cms/types';
+import type { ShowcaseItem } from '../content/showcaseItems';
 
 import printImg from '../assets/images/print_display_studio_1796278677972.webp';
 import dentalImg from '../assets/images/dental_clinic_suite_1796278678477.webp';
@@ -30,7 +31,7 @@ function drawBackdropPattern(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  useCase: UseCaseDocument,
+  useCase: ShowcaseItem,
 ) {
   const [c1, c2, accent] =
     FALLBACK_PALETTE[useCase.id] || ['#1f1f22', '#0d0d0f', '#c99762'];
@@ -70,7 +71,7 @@ function drawCardOverlay(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  useCase: UseCaseDocument,
+  useCase: ShowcaseItem,
   index: number,
 ) {
   // Top vignette strip
@@ -94,13 +95,25 @@ function drawCardOverlay(
   ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
   ctx.font = '500 17px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textBaseline = 'top';
-  ctx.fillText(`${num}  /  ${useCase.category.toUpperCase()}`, 44, 34);
+  ctx.fillText(
+    useCase.caseStudy
+      ? `CASE ${num} · ${useCase.caseStudy.category.toUpperCase()}`
+      : `${num}  /  ${useCase.category.toUpperCase()}`,
+    44,
+    34,
+    w * 0.62,
+  );
 
   // Top-right subtle review gate caption
   ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
   ctx.font = '500 15px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = 'right';
-  ctx.fillText(`GATE: ${useCase.whatTeamControls.toUpperCase()}`, w - 44, 34);
+  ctx.fillText(
+    useCase.caseStudy ? 'ILLUSTRATIVE IMAGE' : `GATE: ${useCase.whatTeamControls.toUpperCase()}`,
+    w - 44,
+    34,
+    w * 0.3,
+  );
   ctx.restore();
 
   // Subtle architectural display word centered softly (reminiscent of Solare watermark)
@@ -109,7 +122,12 @@ function drawCardOverlay(
   ctx.font = '600 104px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const centerWord =
+  if (useCase.caseStudy) ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  const centerWord = useCase.caseStudy
+    ? useCase.caseStudy.before
+      ? `${useCase.caseStudy.before} → ${useCase.caseStudy.after}`
+      : useCase.caseStudy.after
+    :
     useCase.id === 'dental-clinic'
       ? 'Dental Suite'
       : useCase.id === 'sales-inquiry'
@@ -121,7 +139,16 @@ function drawCardOverlay(
             : useCase.id === 'invoice-matching'
               ? 'PO Match'
               : 'CAD Sync';
-  ctx.fillText(centerWord, w * 0.5, h * 0.48);
+  ctx.font = useCase.caseStudy?.before
+    ? '600 70px "Plus Jakarta Sans", sans-serif'
+    : '600 104px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(centerWord, w * 0.5, h * 0.48, w * 0.82);
+  if (useCase.caseStudy) {
+    const grade = useCase.caseStudy.evidence.match(/·\s*([A-Z](?:\/[A-Z])?)$/)?.[1] || '—';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.font = '500 18px "IBM Plex Mono", ui-monospace, monospace';
+    ctx.fillText(`${useCase.caseStudy.unit.toUpperCase()} · EVIDENCE ${grade}`, w * 0.5, h * 0.59, w * 0.78);
+  }
   ctx.restore();
 
   // Bottom-left title + business subtitle (Jesper Landberg lower-left card caption)
@@ -130,12 +157,21 @@ function drawCardOverlay(
   ctx.textBaseline = 'bottom';
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-  ctx.font = '600 42px "Plus Jakarta Sans", -apple-system, sans-serif';
-  ctx.fillText(useCase.sampleBusiness, 44, h - 68);
+  ctx.font = useCase.caseStudy
+    ? '600 38px "Plus Jakarta Sans", -apple-system, sans-serif'
+    : '600 42px "Plus Jakarta Sans", -apple-system, sans-serif';
+  ctx.fillText(useCase.caseStudy ? useCase.caseStudy.headline : useCase.sampleBusiness, 44, h - 68, w - 140);
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
   ctx.font = '400 22px "Plus Jakarta Sans", -apple-system, sans-serif';
-  ctx.fillText(`${useCase.title}  —  ${useCase.whatGoesIn} → ${useCase.whatAiHelpsWith}`, 44, h - 34);
+  ctx.fillText(
+    useCase.caseStudy
+      ? useCase.caseStudy.evidence
+      : `${useCase.title}  —  ${useCase.whatGoesIn} → ${useCase.whatAiHelpsWith}`,
+    44,
+    h - 34,
+    w - 140,
+  );
   ctx.restore();
 
   // Bottom-right circular black arrow button (matches ref-jesper-hero2.png)
@@ -167,7 +203,7 @@ function drawCardOverlay(
 }
 
 export function createShowcaseCardTexture(
-  useCase: UseCaseDocument,
+  useCase: ShowcaseItem,
   index: number,
   maxAnisotropy: number,
   onImageReady?: () => void,
@@ -189,10 +225,13 @@ export function createShowcaseCardTexture(
   texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
 
-  const imgSrc = IMAGE_BY_WORKFLOW[useCase.id];
+  const imgSrc = useCase.caseStudy
+    ? useCase.caseStudy.image.replace('w=1800', 'w=960')
+    : IMAGE_BY_WORKFLOW[useCase.id];
   if (imgSrc && ctx) {
     const img = new Image();
     img.decoding = 'async';
+    img.crossOrigin = 'anonymous';
     img.onload = () => {
       // Cover-crop onto 1280x768 canvas
       const imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);

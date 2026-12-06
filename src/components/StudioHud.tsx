@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
-import type { UseCaseDocument } from '../cms/types';
+import type { ShowcaseItem } from '../content/showcaseItems';
 import type { StudioOverlayMode } from '../three/ShowcaseCanvas';
 import type { ProfileTab } from './ProfileOverlay';
 
@@ -8,7 +8,7 @@ interface StudioHudProps {
   brandWordmark: string;
   overlayMode: StudioOverlayMode;
   profileTab: ProfileTab;
-  activeWorkflow: UseCaseDocument;
+  activeWorkflow: ShowcaseItem;
   activeIndex: number;
   totalFeatured: number;
   onHomeClick: () => void;
@@ -197,7 +197,7 @@ export function StudioHud({
 
       {/* Quiet Bottom Carousel Dock */}
       <div className="fixed bottom-0 inset-x-0 z-20 pointer-events-none px-5 py-4 sm:px-8 sm:py-6 flex items-center justify-between select-none">
-        {/* Bottom-Left Mode Switch: FEATURED / FULL (Desktop) */}
+        {/* Bottom-Left Mode Switch: CASES / WORKFLOWS (Desktop) */}
         {!isCases && (
         <div
           role="group"
@@ -212,7 +212,7 @@ export function StudioHud({
               isFeatured ? 'text-white' : 'text-[#777777] hover:text-white/80'
             }`}
           >
-            FEATURED
+            CASES
           </button>
           <span className="text-[#555555]" aria-hidden="true">
             /
@@ -225,7 +225,7 @@ export function StudioHud({
               isFull ? 'text-white' : 'text-[#777777] hover:text-white/80'
             }`}
           >
-            FULL
+            WORKFLOWS
           </button>
         </div>
         )}
@@ -236,7 +236,7 @@ export function StudioHud({
             <button
               type="button"
               onClick={() => onStepCarousel(-1)}
-              aria-label="Previous workflow"
+              aria-label="Previous case study"
               className="inline-flex min-h-11 min-w-11 items-center justify-center text-white/65 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function StudioHud({
             <button
               type="button"
               onClick={() => onStepCarousel(1)}
-              aria-label="Next workflow"
+              aria-label="Next case study"
               className="inline-flex min-h-11 min-w-11 items-center justify-center text-white/65 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
             >
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function StudioHud({
             <button
               type="button"
               onClick={() => onStepCarousel(-1)}
-              aria-label="Previous workflow mobile"
+              aria-label="Previous case study mobile"
               className="inline-flex min-h-11 min-w-11 items-center justify-center text-white/70 hover:text-white shrink-0 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -291,12 +291,12 @@ export function StudioHud({
               onClick={onInspectActive}
               className="min-h-11 max-w-[58vw] px-3 py-1.5 border border-white/25 bg-black/80 text-white whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Inspect · {activeWorkflow.sampleBusiness}
+              View case · {activeWorkflow.sampleBusiness}
             </button>
             <button
               type="button"
               onClick={() => onStepCarousel(1)}
-              aria-label="Next workflow mobile"
+              aria-label="Next case study mobile"
               className="inline-flex min-h-11 min-w-11 items-center justify-center text-white/70 hover:text-white shrink-0 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

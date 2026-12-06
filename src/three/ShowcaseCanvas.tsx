@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import type { UseCaseDocument } from '../cms/types';
+import type { ShowcaseItem } from '../content/showcaseItems';
 import {
   computeCarouselWaveStrength,
   resolveDirectionalSnap,
@@ -18,11 +18,11 @@ import {
 export type StudioOverlayMode = 'carousel' | 'profile' | 'full' | 'detail' | 'inquiry' | 'cases';
 
 interface ShowcaseCanvasProps {
-  items: UseCaseDocument[];
+  items: ShowcaseItem[];
   activeIndex: number;
   overlayMode: StudioOverlayMode;
   onActiveIndexChange: (index: number) => void;
-  onSelectWorkflow: (item: UseCaseDocument) => void;
+  onSelectWorkflow: (item: ShowcaseItem) => void;
 }
 
 const _rayPointer = new THREE.Vector2();
@@ -176,7 +176,7 @@ export function ShowcaseCanvas({
       mesh: THREE.Mesh;
       mat: THREE.ShaderMaterial;
       tex: THREE.CanvasTexture;
-      item: UseCaseDocument;
+      item: ShowcaseItem;
       index: number;
       hoverValue: number;
     }> = [];

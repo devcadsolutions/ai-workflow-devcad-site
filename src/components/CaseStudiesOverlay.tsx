@@ -4,12 +4,13 @@ import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
 import { CASE_STUDIES } from '../content/caseStudies';
 
 interface CaseStudiesOverlayProps {
+  initialIndex: number;
   onDiscuss: (useCase: string) => void;
   onClose: () => void;
 }
 
-export function CaseStudiesOverlay({ onDiscuss, onClose }: CaseStudiesOverlayProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+export function CaseStudiesOverlay({ initialIndex, onDiscuss, onClose }: CaseStudiesOverlayProps) {
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const activeCase = CASE_STUDIES[activeIndex];
 

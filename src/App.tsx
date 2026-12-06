@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { SEED_SITE_CONTENT } from './cms/seedData';
 import type { SiteContent, UseCaseDocument } from './cms/types';
-import { getFeaturedWorkflowIds, wrapCarouselIndex } from './utils/workflowLogic';
+import { wrapCarouselIndex } from './utils/workflowLogic';
 import { trackWorkflowEvent } from './utils/analytics';
 import { ShowcaseCanvas, type StudioOverlayMode } from './three/ShowcaseCanvas';
 import { StudioHud } from './components/StudioHud';
@@ -11,12 +11,15 @@ import { FullIndexOverlay } from './components/FullIndexOverlay';
 import { WorkflowDetailModal } from './components/WorkflowDetailModal';
 import { InquiryDrawer } from './components/InquiryDrawer';
 import { CaseStudiesOverlay } from './components/CaseStudiesOverlay';
+import { CASE_STUDIES } from './content/caseStudies';
+import { CASE_STUDY_SHOWCASE_ITEMS, type ShowcaseItem } from './content/showcaseItems';
 
 export default function App() {
   const [content, setContent] = useState<SiteContent>(SEED_SITE_CONTENT);
-  const [overlayMode, setOverlayMode] = useState<StudioOverlayMode>('cases');
+  const [overlayMode, setOverlayMode] = useState<StudioOverlayMode>('carousel');
   const [profileTab, setProfileTab] = useState<ProfileTab>('overview');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedCaseIndex, setSelectedCaseIndex] = useState(0);
   const [selectedWorkflow, setSelectedWorkflow] = useState<UseCaseDocument | null>(null);
   const [prefilledUseCase, setPrefilledUseCase] = useState('');
   const [prefillNonce, setPrefillNonce] = useState(0);
@@ -39,13 +42,7 @@ export default function App() {
     };
   }, []);
 
-  const featuredItems = useMemo(() => {
-    const featuredIds = getFeaturedWorkflowIds();
-    const mapped = featuredIds
-      .map((id) => content.useCases.find((u) => u.id === id))
-      .filter((u): u is UseCaseDocument => Boolean(u));
-    return mapped.length > 0 ? mapped : content.useCases.slice(0, 6);
-  }, [content.useCases]);
+  const featuredItems = CASE_STUDY_SHOWCASE_ITEMS;
 
   const activeWorkflow = featuredItems[wrapCarouselIndex(activeIndex, featuredItems.length)] || featuredItems[0];
 
@@ -55,6 +52,19 @@ export default function App() {
     trackWorkflowEvent('use_case_selected', item.id);
     trackWorkflowEvent('demo_opened', item.id);
   }, []);
+
+  const handleOpenShowcaseItem = useCallback((item: ShowcaseItem) => {
+    if (item.caseStudy) {
+      const index = CASE_STUDIES.findIndex((study) => study.id === item.caseStudy?.id);
+      const selectedIndex = index < 0 ? 0 : index;
+      setActiveIndex(selectedIndex);
+      setSelectedCaseIndex(selectedIndex);
+      setSelectedWorkflow(null);
+      setOverlayMode('cases');
+      return;
+    }
+    handleOpenWorkflowDetail(item);
+  }, [handleOpenWorkflowDetail]);
 
   const handleStepCarousel = useCallback(
     (delta: number) => {
@@ -102,7 +112,7 @@ export default function App() {
           const isButton = targetTag === 'BUTTON' || targetTag === 'A';
           if (!isButton && activeWorkflow) {
             e.preventDefault();
-            handleOpenWorkflowDetail(activeWorkflow);
+            handleOpenShowcaseItem(activeWorkflow);
           }
         }
       }
@@ -110,7 +120,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [overlayMode, activeWorkflow, handleStepCarousel, handleOpenWorkflowDetail]);
+  }, [overlayMode, activeWorkflow, handleStepCarousel, handleOpenShowcaseItem]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -123,7 +133,7 @@ export default function App() {
           activeIndex={activeIndex}
           overlayMode={overlayMode}
           onActiveIndexChange={setActiveIndex}
-          onSelectWorkflow={handleOpenWorkflowDetail}
+          onSelectWorkflow={handleOpenShowcaseItem}
         />
 
         <StudioHud
@@ -144,6 +154,9 @@ export default function App() {
           }}
           onModeSwitch={(mode) => {
             setSelectedWorkflow(null);
+            if (mode === 'cases') {
+              setSelectedCaseIndex(wrapCarouselIndex(activeIndex, featuredItems.length));
+            }
             setOverlayMode(mode);
           }}
           onInquiryToggle={() => {
@@ -152,7 +165,7 @@ export default function App() {
           }}
           onStepCarousel={handleStepCarousel}
           onInspectActive={() => {
-            if (activeWorkflow) handleOpenWorkflowDetail(activeWorkflow);
+            if (activeWorkflow) handleOpenShowcaseItem(activeWorkflow);
           }}
         />
 
@@ -189,6 +202,7 @@ export default function App() {
             {overlayMode === 'cases' && (
               <CaseStudiesOverlay
                 key="case-studies-overlay"
+                initialIndex={selectedCaseIndex}
                 onClose={() => setOverlayMode('carousel')}
                 onDiscuss={handleDiscussWorkflow}
               />
