@@ -14,7 +14,7 @@ import { CaseStudiesOverlay } from './components/CaseStudiesOverlay';
 
 export default function App() {
   const [content, setContent] = useState<SiteContent>(SEED_SITE_CONTENT);
-  const [overlayMode, setOverlayMode] = useState<StudioOverlayMode>('carousel');
+  const [overlayMode, setOverlayMode] = useState<StudioOverlayMode>('cases');
   const [profileTab, setProfileTab] = useState<ProfileTab>('overview');
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedWorkflow, setSelectedWorkflow] = useState<UseCaseDocument | null>(null);

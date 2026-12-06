@@ -2,10 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, CheckCircle2, X } from 'lucide-react';
 import type { DemoScenarioDocument, UseCaseDocument } from '../cms/types';
-import {
-  calculateMonthlyHoursSaved,
-  mapUseCaseToDemoTab,
-} from '../utils/workflowLogic';
+import { mapUseCaseToDemoTab } from '../utils/workflowLogic';
 import { WorkflowDiagramSection } from './WorkflowDiagramSection';
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility';
 
@@ -22,8 +19,6 @@ export function WorkflowDetailModal({
   onClose,
   onDiscuss,
 }: WorkflowDetailModalProps) {
-  const [monthlyVolume, setMonthlyVolume] = useState(workflow.defaultMonthlyVolume);
-  const [minutesSaved, setMinutesSaved] = useState(workflow.defaultMinutesSaved);
   const [showHumanGate, setShowHumanGate] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogAccessibility(dialogRef);
@@ -35,8 +30,6 @@ export function WorkflowDetailModal({
       scenarios[0]
     );
   }, [scenarios, workflow.id]);
-
-  const estimatedHours = calculateMonthlyHoursSaved(monthlyVolume, minutesSaved);
 
   return (
     <motion.div
@@ -72,7 +65,7 @@ export function WorkflowDetailModal({
         </button>
 
         <div className="p-6 sm:p-9 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: Editorial Summary + Specs + Estimator */}
+          {/* Left Column: Editorial Summary + Specs */}
           <div className="lg:col-span-5 space-y-5">
             <div>
               <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#6b6661]">
@@ -134,52 +127,6 @@ export function WorkflowDetailModal({
               </div>
             </dl>
 
-            {/* Interactive Pilot Hours Saved Calculator */}
-            <div className="rounded-[12px] bg-[#f7f7f7] p-4 space-y-3.5">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#666666]">
-                  Pilot time estimate
-                </span>
-                <span className="text-[22px] font-semibold tracking-[-0.02em] text-[#111111] tabular-nums">
-                  {estimatedHours} hrs / mo
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between text-[12px] text-[#393430]">
-                    <label htmlFor="detail-volume">Monthly requests</label>
-                    <span className="font-mono tabular-nums">{monthlyVolume}</span>
-                  </div>
-                  <input
-                    id="detail-volume"
-                    type="range"
-                    min={20}
-                    max={500}
-                    step={10}
-                    value={monthlyVolume}
-                    onChange={(e) => setMonthlyVolume(Number(e.target.value))}
-                    className="mt-1 w-full accent-[#111111]"
-                  />
-                </div>
-                <div>
-                  <div className="flex justify-between text-[12px] text-[#393430]">
-                    <label htmlFor="detail-mins">Minutes saved per item</label>
-                    <span className="font-mono tabular-nums">{minutesSaved} min</span>
-                  </div>
-                  <input
-                    id="detail-mins"
-                    type="range"
-                    min={2}
-                    max={30}
-                    step={1}
-                    value={minutesSaved}
-                    onChange={(e) => setMinutesSaved(Number(e.target.value))}
-                    className="mt-1 w-full accent-[#111111]"
-                  />
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Right Column: Live Sample Request Simulation + Animated Motion-Path Diagram */}
