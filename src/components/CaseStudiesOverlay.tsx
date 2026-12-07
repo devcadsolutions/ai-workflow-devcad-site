@@ -46,10 +46,7 @@ export function CaseStudiesOverlay({ initialIndex, onDiscuss, onClose }: CaseStu
               The workflow is real. So are the caveats.
             </h1>
           </div>
-          <div className="flex shrink-0 items-start gap-4">
-            <p className="hidden max-w-sm text-[12px] leading-[1.55] text-white/65 md:block">
-              Third-party examples—not DevCAD client results or guarantees. See what changed, what was reported, and what to test first.
-            </p>
+          <div className="flex shrink-0 items-start">
             <button
               type="button"
               onClick={onClose}
@@ -60,10 +57,6 @@ export function CaseStudiesOverlay({ initialIndex, onDiscuss, onClose }: CaseStu
             </button>
           </div>
         </header>
-
-        <p className="mt-4 max-w-xl text-[12px] leading-[1.55] text-white/65 md:hidden">
-          Third-party examples—not DevCAD client results or guarantees. See what changed, what was reported, and what to test first.
-        </p>
 
         <div
           role="tablist"
