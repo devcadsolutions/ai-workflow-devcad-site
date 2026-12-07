@@ -10,12 +10,12 @@
 
 ## Current release
 
-- Git revision: `cb17038` (includes the actual-case-study carousel from `d42944f`)
+- Git revision: `66cc737` (includes the actual-case-study carousel and removes the overlay disclaimer)
 - Build: `VITE_STATIC_SITE=true npm run build`
 - Public root canonical: `https://ai.devcad.tech/`
 - Files were staged and checked against SHA-256 before promotion. The 21-file public manifest matched after deployment; HTTPS returned 200, HTTP redirected to HTTPS, and the main site `https://devcad.tech/` remained 200.
-- Mobile rendering was checked at 390 px; the case-study carousel and matching detail opened without horizontal overflow.
-- Previous release retained at `/root/.hermes/domain-staging/ai-practical-public.incoming-cb17038` for rollback.
+- Mobile rendering was checked at 390 px; the case-study carousel and matching detail opened without horizontal overflow, and the requested disclaimer text is absent.
+- Previous release retained at `/root/.hermes/domain-staging/ai-practical-public.incoming-66cc737` for rollback.
 
 ## Updating or rolling back
 
