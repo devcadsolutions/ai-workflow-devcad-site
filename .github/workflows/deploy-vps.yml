@@ -1,0 +1,196 @@
+# Builds the site and deploys it to ai.devcad.tech on the VPS.
+#
+# Runs on every push to `main`, and by hand from the Actions tab (Run workflow).
+# Until the three secrets below are added, the run skips the deploy and finishes green.
+#
+# On the VPS it stages the new files next to the folder mounted into the `devcad-ai`
+# container, swaps them in, restarts only `devcad-ai`, then checks the public site.
+# If a check fails it swaps the previous release back. The 3 newest previous releases
+# are kept for rollback. It never touches `devcad-main` or Traefik.
+#
+# Repository secrets needed (Settings > Secrets and variables > Actions):
+#   VPS_HOST     - VPS hostname or IP (same as in devcad-site)
+#   VPS_USER     - SSH user that can run docker (same as in devcad-site)
+#   VPS_SSH_KEY  - private key for that user (same as in devcad-site),
+#                  either as-is or as one line of base64 (base64 -w0 keyfile)
+# Optional repository variables:
+#   VPS_PORT        - SSH port (default 22)
+#   SITE_CONTAINER  - container serving ai.devcad.tech (default devcad-ai)
+#   SITE_WEBROOT    - web root path inside the container (default /usr/share/nginx/html)
+
+name: Deploy ai.devcad.tech to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ai-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Check VPS secrets
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Check secrets are set
+        id: check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          missing=""
+          [ -n "$VPS_HOST" ] || missing="$missing VPS_HOST"
+          [ -n "$VPS_USER" ] || missing="$missing VPS_USER"
+          [ -n "$VPS_SSH_KEY" ] || missing="$missing VPS_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "::notice::Skipping the ai.devcad.tech deploy: repository secrets not set yet:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Build and deploy
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.sha }}
+      CONTAINER: ${{ vars.SITE_CONTAINER || 'devcad-ai' }}
+      WEBROOT: ${{ vars.SITE_WEBROOT || '/usr/share/nginx/html' }}
+      PORT: ${{ vars.VPS_PORT || '22' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Build for ai.devcad.tech
+        env:
+          VITE_STATIC_SITE: 'true'
+        run: npm run build
+
+      - name: Pack the site
+        run: |
+          [ -f dist/index.html ] || { echo "::error::No index.html in the build"; exit 1; }
+          grep -qF 'https://ai.devcad.tech/' dist/index.html || { echo "::error::Build is missing the ai.devcad.tech canonical link"; exit 1; }
+          tar -C dist -czf /tmp/site.tgz .
+          echo "Packed $(tar -tzf /tmp/site.tgz | grep -vc '/$') files"
+
+      - name: Set up SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          # The key may be pasted as-is, or as one line of base64 (easier to copy from a browser terminal).
+          if printf '%s' "$VPS_SSH_KEY" | grep -q 'BEGIN'; then
+            # Strip Windows line endings and stray indentation that pasting can add
+            printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | sed '/^$/d' > ~/.ssh/deploy_key
+          else
+            printf '%s' "$VPS_SSH_KEY" | tr -d ' \r\n\t' | base64 -d > ~/.ssh/deploy_key 2>/dev/null || true
+          fi
+          chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null 2>&1; then
+            lines=$(wc -l < ~/.ssh/deploy_key)
+            echo "::error::VPS_SSH_KEY is not a valid private key ($lines lines after cleanup; a full ed25519 key is 7). It was probably cut off when copied. Paste it again, or paste one line of base64 from: base64 -w0 KEYFILE"
+            exit 1
+          fi
+          ssh-keyscan -p "$PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload, stage, swap and restart on the VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          SHORT=${SHA:0:7}
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
+            "cat > /tmp/ai-devcad-$SHORT.tgz" < /tmp/site.tgz
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
+            "SHORT='$SHORT' CONTAINER='$CONTAINER' WEBROOT='$WEBROOT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          SUDO=""
+          [ "$(id -u)" = 0 ] || SUDO="sudo -n"
+          TGZ="/tmp/ai-devcad-$SHORT.tgz"
+          SRC=$($SUDO docker inspect -f "{{range .Mounts}}{{if eq .Destination \"$WEBROOT\"}}{{.Source}}{{end}}{{end}}" "$CONTAINER")
+          if [ -z "$SRC" ] || ! $SUDO test -d "$SRC"; then
+            echo "Could not find the host folder mounted at $WEBROOT in $CONTAINER"
+            rm -f "$TGZ"
+            exit 1
+          fi
+          echo "Web root on host: $SRC"
+          STAGE="$SRC.incoming-$SHORT"
+          $SUDO rm -rf "$STAGE"
+          $SUDO mkdir -p "$STAGE"
+          $SUDO tar -xzf "$TGZ" -C "$STAGE"
+          rm -f "$TGZ"
+          $SUDO test -f "$STAGE/index.html" || { echo "No index.html in the upload"; $SUDO rm -rf "$STAGE"; exit 1; }
+          $SUDO chmod -R u+rwX,go+rX "$STAGE"
+          PREV="$SRC.prev-$(date -u +%Y%m%d%H%M%S)"
+          $SUDO mv "$SRC" "$PREV"
+          $SUDO mv "$STAGE" "$SRC"
+          echo "$PREV" | $SUDO tee "$SRC.last-prev" > /dev/null
+          $SUDO docker restart "$CONTAINER" > /dev/null
+          echo "Swapped in $SHORT. Previous release kept at $PREV"
+          # keep the 3 newest previous releases
+          $SUDO sh -c "ls -1dt '$SRC'.prev-* 2>/dev/null" | tail -n +4 | xargs -r $SUDO rm -rf || true
+          REMOTE
+
+      - name: Check the live site
+        id: check
+        run: |
+          ok=1
+          sleep 5
+          check() {
+            local url="$1" want="$2"
+            local body
+            body=$(curl -fsSL --retry 5 --retry-delay 3 "$url") || { echo "::error::$url did not load"; ok=0; return; }
+            if [ -n "$want" ] && ! grep -qF "$want" <<<"$body"; then
+              echo "::error::$url loaded but is missing: $want"
+              ok=0
+            fi
+          }
+          check "https://ai.devcad.tech/" "AI Workflows &amp; Case Studies"
+          # Every script and stylesheet the page links to must load too
+          for asset in $(grep -oE '(src|href)="/assets/[^"]+"' dist/index.html | sed -E 's/^(src|href)="//; s/"$//'); do
+            check "https://ai.devcad.tech$asset" ""
+          done
+          # The main site shares the VPS; warn only, since this deploy never touches it
+          curl -fsS -o /dev/null --retry 3 --retry-delay 3 "https://devcad.tech/" || echo "::warning::https://devcad.tech/ did not load after this deploy"
+          [ "$ok" = 1 ]
+
+      - name: Roll back if the check failed
+        if: failure() && steps.check.outcome == 'failure'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
+            "CONTAINER='$CONTAINER' WEBROOT='$WEBROOT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          SUDO=""
+          [ "$(id -u)" = 0 ] || SUDO="sudo -n"
+          SRC=$($SUDO docker inspect -f "{{range .Mounts}}{{if eq .Destination \"$WEBROOT\"}}{{.Source}}{{end}}{{end}}" "$CONTAINER")
+          PREV=$($SUDO cat "$SRC.last-prev")
+          FAILED="$SRC.failed-$(date -u +%Y%m%d%H%M%S)"
+          $SUDO mv "$SRC" "$FAILED"
+          $SUDO mv "$PREV" "$SRC"
+          $SUDO docker restart "$CONTAINER" > /dev/null
+          echo "Rolled back to $PREV. Failed release kept at $FAILED"
+          REMOTE

@@ -1,5 +1,11 @@
 # Production deployment: ai.devcad.tech
 
+## Automatic deploys from GitHub
+
+`.github/workflows/deploy-vps.yml` builds the site (`VITE_STATIC_SITE=true npm run build`) on every push to `main`, or by hand from the Actions tab, and deploys it to the `devcad-ai` container: it stages the files next to the mounted folder, swaps them in, restarts only `devcad-ai`, checks `https://ai.devcad.tech/` and its assets, and swaps the previous release back if a check fails. The 3 newest previous releases are kept as `ai-practical-public.prev-*`.
+
+It needs the repository secrets `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY` (the same values as in `devcad-site`). Until they are set, the run skips the deploy and finishes green.
+
 ## Live target
 
 - Public URL: `https://ai.devcad.tech/`
