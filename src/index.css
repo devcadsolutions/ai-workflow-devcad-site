@@ -57,3 +57,21 @@
     animation: none;
   }
 }
+
+/* Plain-HTML pre-rendered content (scripts/prerender.ts). Shown to crawlers,
+   link previews and visitors without JavaScript; React replaces it on load. */
+.prerender {
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.25rem clamp(1.25rem, 5vw, 4rem) 4rem;
+  max-width: 60rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.85);
+}
+.prerender nav ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0 0 2.5rem; font-size: 0.8rem; }
+.prerender a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.prerender h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 600; color: #fff; margin: 0 0 1rem; }
+.prerender h2 { font-size: 1.4rem; color: #fff; margin: 2.5rem 0 0.75rem; }
+.prerender h3 { font-size: 1.1rem; color: #fff; margin: 2rem 0 0.5rem; }
+.prerender p, .prerender li { margin: 0.4rem 0; max-width: 46rem; }
+.prerender ul, .prerender ol { padding-left: 1.25rem; }

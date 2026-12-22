@@ -6,6 +6,10 @@ import {
   validateInquiryInput,
   type InquiryValidationErrors,
 } from '../utils/workflowLogic';
+import { FORM_ENDPOINT, IS_STATIC_SITE } from '../utils/env';
+
+/** Static builds without a form backend fall back to an email draft. */
+const USE_MAILTO = IS_STATIC_SITE && !FORM_ENDPOINT;
 
 interface ContactSectionProps {
   contactEmail: string;
@@ -108,7 +112,7 @@ export function ContactSection({
     }
 
     setErrors({});
-    if (import.meta.env.VITE_STATIC_SITE === 'true') {
+    if (USE_MAILTO) {
       const body = Object.entries(validation.sanitized)
         .map(([key, value]) => `${key}: ${value}`).join('\n\n');
       window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent('Workflow inquiry: ' + useCase)}&body=${encodeURIComponent(body)}`;
@@ -117,24 +121,26 @@ export function ContactSection({
     setSubmitting(true);
 
     try {
-      const response = await fetch('/api/inquiries', {
+      const response = await fetch(FORM_ENDPOINT || '/api/inquiries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           ...validation.sanitized,
           website: honeypot,
           submissionId: submissionTokenRef.current,
+          _subject: `Workflow inquiry: ${validation.sanitized.useCase || useCase}`,
         }),
       });
 
-      const data = (await response.json()) as {
+      const data = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         referenceId?: string;
         error?: string;
         fieldErrors?: InquiryValidationErrors;
       };
 
-      if (!response.ok || !data.ok) {
+      // Formspree-style endpoints reply 200 with { ok: true } or no ok field.
+      if (!response.ok || data.ok === false || (!FORM_ENDPOINT && !data.ok)) {
         if (data.fieldErrors) {
           setErrors(data.fieldErrors);
           setShakeKey((k) => k + 1);
@@ -147,7 +153,7 @@ export function ContactSection({
       }
 
       setSubmittedRef({
-        referenceId: data.referenceId || 'RECEIVED',
+        referenceId: data.referenceId || submissionTokenRef.current.slice(0, 8).toUpperCase(),
         useCase: validation.sanitized.useCase || 'General workflow',
       });
       onInquirySubmitted(validation.sanitized.useCase || 'General workflow');
@@ -177,7 +183,7 @@ export function ContactSection({
           </h2>
           <p className="mt-2.5 text-[15px] leading-[1.55] text-[#393430]">
             Tell us what happens today, what tools you use, and where work gets stuck.
-            {import.meta.env.VITE_STATIC_SITE === 'true' && ' This opens a draft in your email app. Review it and press Send there; this website does not store your inquiry.'}
+            {USE_MAILTO && ' This opens a draft in your email app. Review it and press Send there; this website does not store your inquiry.'}
           </p>
 
           {submittedRef ? (
@@ -433,7 +439,7 @@ export function ContactSection({
                   disabled={submitting}
                   className="inline-flex items-center justify-center h-[51px] px-7 rounded-[10px] bg-[#333333] hover:bg-[#1c1a18] disabled:opacity-60 text-[#fffffe] text-[15px] font-medium whitespace-nowrap transition-all duration-150 hover:-translate-y-px active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b7955]"
                 >
-                  {import.meta.env.VITE_STATIC_SITE === 'true' ? 'Open email draft' : submitting ? 'Sending workflow details...' : 'Send workflow details'}
+                  {USE_MAILTO ? 'Open email draft' : submitting ? 'Sending workflow details...' : 'Send workflow details'}
                 </button>
 
                 <a

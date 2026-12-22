@@ -226,7 +226,7 @@ export function createShowcaseCardTexture(
   texture.needsUpdate = true;
 
   const imgSrc = useCase.caseStudy
-    ? useCase.caseStudy.image.replace('w=1800', 'w=960')
+    ? useCase.caseStudy.image
     : IMAGE_BY_WORKFLOW[useCase.id];
   if (imgSrc && ctx) {
     const img = new Image();

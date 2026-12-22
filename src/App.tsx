@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { SEED_SITE_CONTENT } from './cms/seedData';
 import type { SiteContent, UseCaseDocument } from './cms/types';
 import { wrapCarouselIndex } from './utils/workflowLogic';
 import { trackWorkflowEvent } from './utils/analytics';
-import { ShowcaseCanvas, type StudioOverlayMode } from './three/ShowcaseCanvas';
+import type { StudioOverlayMode } from './three/ShowcaseCanvas';
+
+// three.js is the largest dependency; load it in its own chunk so the header,
+// text and navigation appear before the 3D showcase is ready.
+const ShowcaseCanvas = lazy(() =>
+  import('./three/ShowcaseCanvas').then((m) => ({ default: m.ShowcaseCanvas })),
+);
 import { StudioHud } from './components/StudioHud';
 import { ProfileOverlay, type ProfileTab } from './components/ProfileOverlay';
 import { FullIndexOverlay } from './components/FullIndexOverlay';
@@ -13,11 +19,25 @@ import { InquiryDrawer } from './components/InquiryDrawer';
 import { CaseStudiesOverlay } from './components/CaseStudiesOverlay';
 import { CASE_STUDIES } from './content/caseStudies';
 import { CASE_STUDY_SHOWCASE_ITEMS, type ShowcaseItem } from './content/showcaseItems';
+import { SITE_URL, hrefFor, routeForState, routeFromPathname, type SiteRoute } from './utils/routes';
+
+const INITIAL_ROUTE: SiteRoute =
+  typeof window === 'undefined' ? routeFromPathname('/') : routeFromPathname(window.location.pathname);
+
+function setMeta(selector: string, attr: string, value: string) {
+  const el = document.head.querySelector(selector);
+  if (el) el.setAttribute(attr, value);
+}
+
+/** Join a title and a sentence without doubling the full stop. */
+function joinSentences(a: string, b: string): string {
+  return /[.!?]$/.test(a.trim()) ? `${a.trim()} ${b}` : `${a.trim()}. ${b}`;
+}
 
 export default function App() {
   const [content, setContent] = useState<SiteContent>(SEED_SITE_CONTENT);
-  const [overlayMode, setOverlayMode] = useState<StudioOverlayMode>('carousel');
-  const [profileTab, setProfileTab] = useState<ProfileTab>('overview');
+  const [overlayMode, setOverlayMode] = useState<StudioOverlayMode>(INITIAL_ROUTE.mode);
+  const [profileTab, setProfileTab] = useState<ProfileTab>(INITIAL_ROUTE.profileTab ?? 'overview');
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedCaseIndex, setSelectedCaseIndex] = useState(0);
   const [selectedWorkflow, setSelectedWorkflow] = useState<UseCaseDocument | null>(null);
@@ -40,6 +60,34 @@ export default function App() {
     return () => {
       active = false;
     };
+  }, []);
+
+  // Keep the address bar, title and meta tags in step with the open section,
+  // so every section can be linked, shared and indexed.
+  useEffect(() => {
+    const route = routeForState(overlayMode, profileTab);
+    const href = hrefFor(route.path);
+    if (window.location.pathname !== href) {
+      window.history.pushState({ path: route.path }, '', href + window.location.search);
+    }
+    document.title = route.title;
+    setMeta('meta[name="description"]', 'content', route.description);
+    setMeta('link[rel="canonical"]', 'href', SITE_URL + route.path);
+    setMeta('meta[property="og:url"]', 'content', SITE_URL + route.path);
+    setMeta('meta[property="og:title"]', 'content', route.title);
+    setMeta('meta[property="og:description"]', 'content', route.description);
+  }, [overlayMode, profileTab]);
+
+  // Browser back / forward buttons move between sections.
+  useEffect(() => {
+    const onPopState = () => {
+      const route = routeFromPathname(window.location.pathname);
+      setSelectedWorkflow(null);
+      if (route.profileTab) setProfileTab(route.profileTab);
+      setOverlayMode(route.mode);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const featuredItems = CASE_STUDY_SHOWCASE_ITEMS;
@@ -128,13 +176,15 @@ export default function App() {
         data-studio-mode={overlayMode}
         className="relative w-screen h-screen bg-black text-white overflow-hidden"
       >
-        <ShowcaseCanvas
-          items={featuredItems}
-          activeIndex={activeIndex}
-          overlayMode={overlayMode}
-          onActiveIndexChange={setActiveIndex}
-          onSelectWorkflow={handleOpenShowcaseItem}
-        />
+        <Suspense fallback={null}>
+          <ShowcaseCanvas
+            items={featuredItems}
+            activeIndex={activeIndex}
+            overlayMode={overlayMode}
+            onActiveIndexChange={setActiveIndex}
+            onSelectWorkflow={handleOpenShowcaseItem}
+          />
+        </Suspense>
 
         <StudioHud
           brandWordmark={content.brandName}
@@ -174,7 +224,7 @@ export default function App() {
             <div className="sr-only" aria-live="polite">
               <h1>Practical AI workflows that keep people in control</h1>
               {activeWorkflow && (
-                <p>{activeWorkflow.sampleBusiness}: {activeWorkflow.title}. {activeWorkflow.plainOutcome}</p>
+                <p>{activeWorkflow.sampleBusiness}: {joinSentences(activeWorkflow.title, activeWorkflow.plainOutcome)}</p>
               )}
             </div>
           )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
-import { CASE_STUDIES } from '../content/caseStudies';
+import { CASE_STUDIES, caseImageSmall } from '../content/caseStudies';
 
 interface CaseStudiesOverlayProps {
   initialIndex: number;
@@ -109,7 +109,7 @@ export function CaseStudiesOverlay({ initialIndex, onDiscuss, onClose }: CaseStu
           <figure className="relative isolate aspect-[1.95/1] min-h-[300px] overflow-hidden bg-[#171717] max-sm:aspect-[1/1.05]">
             <img
               src={activeCase.image}
-              srcSet={`${activeCase.image.replace('w=1800', 'w=768')} 768w, ${activeCase.image.replace('w=1800', 'w=1280')} 1280w, ${activeCase.image} 1800w`}
+              srcSet={`${caseImageSmall(activeCase.image)} 800w, ${activeCase.image} 1600w`}
               sizes="(max-width: 1024px) 92vw, 1152px"
               alt={activeCase.imageAlt}
               loading="eager"
