@@ -12,6 +12,7 @@
  *
  * Usage: tsx scripts/prerender.ts [distDir]
  */
+import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SEED_SITE_CONTENT as content } from '../src/cms/seedData';

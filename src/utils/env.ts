@@ -2,8 +2,13 @@
  * Build-time settings read from Vite env vars (see .env.example).
  * Safe to import from Node scripts too, where import.meta.env is undefined.
  */
-const env: Record<string, string | undefined> =
-  (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
+type EnvMap = Record<string, string | undefined>;
+// Vite injects import.meta.env in the browser build. Node scripts (prerender,
+// server) don't have it, so fall back to process.env there; those scripts load
+// .env first with `import 'dotenv/config'`.
+const nodeEnv: EnvMap | undefined =
+  typeof process !== 'undefined' && process.env ? (process.env as EnvMap) : undefined;
+const env: EnvMap = (import.meta as { env?: EnvMap }).env ?? nodeEnv ?? {};
 
 const clean = (v: string | undefined) => (v ?? '').trim();
 
