@@ -40,6 +40,7 @@ export const ALLOWLISTED_ANALYTICS_EVENTS = [
   'use_case_selected',
   'inquiry_started',
   'inquiry_submitted',
+  'cta_clicked',
 ] as const;
 
 export type AnalyticsEventName = (typeof ALLOWLISTED_ANALYTICS_EVENTS)[number];
