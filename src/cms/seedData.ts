@@ -1,9 +1,10 @@
 import type { SiteContent } from './types';
+import { CONTACT_EMAIL } from '../utils/env';
 
 export const SEED_SITE_CONTENT: SiteContent = {
   brandName: 'DevCad Solutions',
   wordmark: 'devcad solutions',
-  contactEmail: 'devcadsolutions@gmail.com',
+  contactEmail: CONTACT_EMAIL,
   hero: {
     headline: 'Put AI to work in your business',
     subheadline:
