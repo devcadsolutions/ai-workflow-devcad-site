@@ -7,8 +7,8 @@
  * script (scripts/prerender.ts), so keep it free of browser-only APIs.
  */
 
-export type RouteMode = 'carousel' | 'full' | 'cases' | 'profile' | 'inquiry';
-export type RouteProfileTab = 'overview' | 'services' | 'faq';
+export type RouteMode = 'carousel' | 'full' | 'cases' | 'profile' | 'inquiry' | 'privacy';
+export type RouteProfileTab = 'overview' | 'about' | 'services' | 'faq';
 
 export interface SiteRoute {
   /** Path without the deploy base, always starting and ending with "/". */
@@ -45,12 +45,20 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
       'Ten publicly reported AI workflow examples, with the reported numbers, the caveats, and the first metrics to track in your own pilot.',
   },
   {
-    path: '/about/',
+    path: '/profile/',
     mode: 'profile',
     profileTab: 'overview',
-    title: `About ${BRAND}: AI Workflow Pilots With Human Approval`,
+    title: `How It Works: AI Workflow Pilots With Human Approval | ${BRAND}`,
     description:
       'DevCad Solutions connects your inbox, calendar and spreadsheets so AI drafts routine work while your team approves every send.',
+  },
+  {
+    path: '/about/',
+    mode: 'profile',
+    profileTab: 'about',
+    title: `About Justine Bautista, DevCad Solutions`,
+    description:
+      'Civil engineer turned senior software developer, building CAD, BIM and AI workflow automation for teams in the Philippines, Australia, Japan and the UAE.',
   },
   {
     path: '/services/',
@@ -74,6 +82,13 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
     title: `Discuss an AI Workflow Pilot | ${BRAND}`,
     description:
       'Tell us which task takes your team too much time and which tools you use. We will reply with a pilot outline.',
+  },
+  {
+    path: '/privacy/',
+    mode: 'privacy',
+    title: `Privacy Notice | ${BRAND}`,
+    description:
+      'How DevCad Solutions collects, uses and protects the details you share on this site, and your rights under the Philippine Data Privacy Act of 2012.',
   },
 ];
 

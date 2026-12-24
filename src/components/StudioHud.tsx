@@ -86,12 +86,22 @@ export function StudioHud({
     },
     {
       key: 'profile',
-      href: hrefFor('/about/'),
+      href: hrefFor('/profile/'),
       label: 'Profile',
       active: isProfile && (profileTab === 'overview' || profileTab === 'proof'),
       onClick: () => {
         setMobileMenuOpen(false);
         onOpenProfileTab('overview');
+      },
+    },
+    {
+      key: 'about',
+      href: hrefFor('/about/'),
+      label: 'About',
+      active: isProfile && profileTab === 'about',
+      onClick: () => {
+        setMobileMenuOpen(false);
+        onOpenProfileTab('about');
       },
     },
     {

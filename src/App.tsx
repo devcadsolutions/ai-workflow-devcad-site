@@ -17,6 +17,7 @@ import { FullIndexOverlay } from './components/FullIndexOverlay';
 import { WorkflowDetailModal } from './components/WorkflowDetailModal';
 import { InquiryDrawer } from './components/InquiryDrawer';
 import { CaseStudiesOverlay } from './components/CaseStudiesOverlay';
+import { PrivacyOverlay } from './components/PrivacyOverlay';
 import { CASE_STUDIES } from './content/caseStudies';
 import { CASE_STUDY_SHOWCASE_ITEMS, type ShowcaseItem } from './content/showcaseItems';
 import { SITE_URL, hrefFor, routeForState, routeFromPathname, type SiteRoute } from './utils/routes';
@@ -247,6 +248,10 @@ export default function App() {
                 useCases={content.useCases}
                 onSelectWorkflow={handleOpenWorkflowDetail}
               />
+            )}
+
+            {overlayMode === 'privacy' && (
+              <PrivacyOverlay key="privacy-overlay" onClose={() => setOverlayMode('carousel')} />
             )}
 
             {overlayMode === 'cases' && (

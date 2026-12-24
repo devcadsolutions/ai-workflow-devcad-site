@@ -18,6 +18,9 @@ import path from 'node:path';
 import { SEED_SITE_CONTENT as content } from '../src/cms/seedData';
 import { CASE_STUDIES } from '../src/content/caseStudies';
 import { SITE_ROUTES, SITE_URL, type SiteRoute } from '../src/utils/routes';
+import { BUSINESS, hasBooking, hasOwnAiProject, hasStartingPrice } from '../src/content/business';
+import { PRIVACY_UPDATED, privacySections } from '../src/content/privacy';
+import { withStartingPrice } from '../src/utils/pricing';
 
 const distDir = path.resolve(process.argv[2] ?? 'dist');
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
@@ -38,17 +41,20 @@ function navLabel(r: SiteRoute): string {
       '/': 'Showcase',
       '/workflows/': 'Workflows',
       '/case-studies/': 'Case studies',
-      '/about/': 'Profile',
+      '/profile/': 'Profile',
+      '/about/': 'About',
       '/services/': 'Services',
       '/faq/': 'FAQ',
       '/contact/': 'Discuss workflow',
+      '/privacy/': 'Privacy',
     } as Record<string, string>
   )[r.path] ?? r.title;
 }
 
-const contactLine = `<p><a href="${link('/contact/')}">Discuss a workflow pilot</a> or email <a href="mailto:${esc(
-  content.contactEmail,
-)}">${esc(content.contactEmail)}</a>.</p>`;
+const contactLine = `<p><a href="${link('/contact/')}">Discuss a workflow pilot</a>${
+  hasBooking() ? `, <a href="${esc(BUSINESS.bookingUrl)}">book a call</a>,` : ''
+} or email <a href="mailto:${esc(content.contactEmail)}">${esc(content.contactEmail)}</a>.</p>
+<p><a href="${link('/privacy/')}">Privacy notice</a></p>`;
 
 function caseStudiesHtml(limit?: number): string {
   return CASE_STUDIES.slice(0, limit)
@@ -86,8 +92,51 @@ function servicesHtml(): string {
     .join('\n');
 }
 
+function faqAnswer(f: { id: string; answer: string }): string {
+  return f.id === 'cost' ? withStartingPrice(f.answer) : f.answer;
+}
+
 function faqHtml(): string {
-  return content.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('\n');
+  return content.faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(faqAnswer(f))}</p>`).join('\n');
+}
+
+function priceHtml(): string {
+  if (!hasStartingPrice()) return '';
+  const note = BUSINESS.pilotStartingPriceNote ? ` ${esc(BUSINESS.pilotStartingPriceNote)}` : '';
+  return `<p>Pilots start at <strong>${esc(BUSINESS.pilotStartingPrice)}</strong>${note}.</p>`;
+}
+
+function ownAiProjectHtml(): string {
+  if (!hasOwnAiProject()) return '';
+  const p = BUSINESS.ownAiProject;
+  return `<section><h2>Our own project: ${esc(p.title)}</h2>${p.client ? `<p>${esc(p.client)}</p>` : ''}<p>${esc(p.summary)}</p>${
+    p.result ? `<p>${esc(p.result)}</p>` : ''
+  }${p.url ? `<p><a href="${esc(p.url)}">Read more</a></p>` : ''}</section>`;
+}
+
+function personHtml(): string {
+  const o = BUSINESS.owner;
+  const photo = o.photo ? `<img src="${link(o.photo)}" alt="Portrait of ${esc(o.name)}" width="120" height="120">` : '';
+  return `${photo}<p><strong>${esc(o.name)}</strong>, ${esc(o.title)}. ${esc(o.location)}</p>
+${o.bio.map((b) => `<p>${esc(b)}</p>`).join('')}
+<ul>${o.career.map((c) => `<li>${esc(c.years)}: ${esc(c.role)}, ${esc(c.org)}</li>`).join('')}</ul>
+${ownAiProjectHtml()}
+<h2>From my own automation work</h2>
+${BUSINESS.ownWork
+  .map((w) => `<h3><a href="${esc(w.url)}">${esc(w.title)}</a></h3><p>${esc(w.context)}. Before: ${esc(w.before)} After: ${esc(w.after)}</p>`)
+  .join('')}
+<p>${o.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(' · ')}</p>`;
+}
+
+function privacyHtml(): string {
+  return `<p>Data Privacy Act of 2012 · Last updated ${esc(PRIVACY_UPDATED)}</p>${privacySections()
+    .map(
+      (sec) =>
+        `<h2>${esc(sec.heading)}</h2>${(sec.paragraphs ?? []).map((p) => `<p>${esc(p)}</p>`).join('')}${
+          sec.list ? `<ul>${sec.list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''
+        }${sec.note ? `<p>${esc(sec.note)}</p>` : ''}`,
+    )
+    .join('\n')}`;
 }
 
 function aboutHtml(): string {
@@ -108,11 +157,15 @@ function bodyFor(route: SiteRoute): string {
       return `<h1>Practical AI workflows</h1>${workflowsHtml()}`;
     case '/case-studies/':
       return `<h1>AI case studies: the workflow is real, so are the caveats</h1>
-<p>${CASE_STUDIES.length} publicly reported examples, with what changed, what was reported, and what to measure in your own pilot.</p>${caseStudiesHtml()}`;
+<p>${CASE_STUDIES.length} publicly reported examples, with what changed, what was reported, and what to measure in your own pilot.</p>${ownAiProjectHtml()}${caseStudiesHtml()}`;
+    case '/profile/':
+      return `<h1>How ${esc(content.brandName)} works</h1>${aboutHtml()}`;
     case '/about/':
-      return `<h1>About ${esc(content.brandName)}</h1>${aboutHtml()}`;
+      return `<h1>About ${esc(BUSINESS.owner.name)}</h1>${personHtml()}`;
     case '/services/':
-      return `<h1>Services</h1>${servicesHtml()}`;
+      return `<h1>Services</h1>${servicesHtml()}${priceHtml()}`;
+    case '/privacy/':
+      return `<h1>Privacy notice</h1>${privacyHtml()}`;
     case '/faq/':
       return `<h1>Frequently asked questions</h1>${faqHtml()}`;
     case '/contact/':
@@ -133,6 +186,14 @@ function jsonLd(route: SiteRoute): string {
       email: content.contactEmail,
       description: SITE_ROUTES[0].description,
       image: `${SITE_URL}/og-image.jpg`,
+      areaServed: 'Worldwide',
+      address: { '@type': 'PostalAddress', addressCountry: 'PH' },
+      founder: {
+        '@type': 'Person',
+        name: BUSINESS.owner.name,
+        jobTitle: BUSINESS.owner.title,
+        sameAs: BUSINESS.owner.links.map((l) => l.url),
+      },
     },
   ];
   if (route.path === '/faq/') {
@@ -142,7 +203,7 @@ function jsonLd(route: SiteRoute): string {
       mainEntity: content.faqs.map((f) => ({
         '@type': 'Question',
         name: f.question,
-        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+        acceptedAnswer: { '@type': 'Answer', text: faqAnswer(f) },
       })),
     });
   }

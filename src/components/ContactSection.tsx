@@ -7,6 +7,8 @@ import {
   type InquiryValidationErrors,
 } from '../utils/workflowLogic';
 import { FORM_ENDPOINT, IS_STATIC_SITE } from '../utils/env';
+import { BUSINESS, hasBooking } from '../content/business';
+import { hrefFor } from '../utils/routes';
 
 /** Static builds without a form backend fall back to an email draft. */
 const USE_MAILTO = IS_STATIC_SITE && !FORM_ENDPOINT;
@@ -450,6 +452,34 @@ export function ContactSection({
                   <span>Or email {contactEmail}</span>
                 </a>
               </div>
+
+              {hasBooking() && (
+                <p className="text-[14px] text-[#393430]">
+                  Prefer to talk it through?{' '}
+                  <a
+                    href={BUSINESS.bookingUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className="font-medium text-[#1c1a18] underline decoration-[#9b7955] underline-offset-4 hover:text-[#9b7955]"
+                  >
+                    Book a call
+                  </a>
+                  .
+                </p>
+              )}
+
+              <p className="text-[12px] leading-[1.5] text-[#6b645d]">
+                We use these details only to reply to your inquiry and prepare a pilot outline. See our{' '}
+                <a
+                  href={hrefFor('/privacy/')}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-2 hover:text-[#1c1a18]"
+                >
+                  privacy notice
+                </a>
+                {' '}for how we handle and keep them, and your rights under the Data Privacy Act.
+              </p>
             </form>
           )}
         </div>

@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import type { SiteContent } from '../cms/types';
+import { BUSINESS, hasBooking, hasOwnAiProject, hasStartingPrice } from '../content/business';
+import { basePath } from '../utils/routes';
+import { withStartingPrice } from '../utils/pricing';
 
-export type ProfileTab = 'overview' | 'services' | 'proof' | 'faq';
+export type ProfileTab = 'overview' | 'about' | 'services' | 'proof' | 'faq';
 
 interface ProfileOverlayProps {
   content: SiteContent;
@@ -32,7 +35,9 @@ export function ProfileOverlay({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8, pointerEvents: 'none' }}
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-10 flex flex-col items-center justify-start px-6 pt-20 pb-20 overflow-y-auto sm:justify-center sm:pt-24 max-sm:bg-black/85"
+      className={`fixed inset-0 z-10 flex flex-col items-center justify-start px-6 pt-20 pb-20 overflow-y-auto sm:pt-24 ${
+        activeTab === 'about' ? 'bg-black/90' : 'sm:justify-center max-sm:bg-black/85'
+      }`}
     >
       <div className="w-full max-w-[540px] text-center text-white">
         {/* Minimal Profile Switch Tabs */}
@@ -44,6 +49,7 @@ export function ProfileOverlay({
           {(
             [
               ['overview', 'Overview'],
+              ['about', 'About'],
               ['services', 'Services'],
               ['proof', 'AEC Scope'],
               ['faq', 'FAQ'],
@@ -89,6 +95,8 @@ export function ProfileOverlay({
           </div>
         )}
 
+        {activeTab === 'about' && <AboutPanel />}
+
         {activeTab === 'services' && (
           <div className="space-y-4 text-left">
             {content.services.map((srv) => (
@@ -109,6 +117,12 @@ export function ProfileOverlay({
                 </p>
               </div>
             ))}
+            {hasStartingPrice() && (
+              <p className="pt-1 text-center text-[14px] text-white/85">
+                Pilots start at <strong className="font-medium text-white">{BUSINESS.pilotStartingPrice}</strong>
+                {BUSINESS.pilotStartingPriceNote ? ` ${BUSINESS.pilotStartingPriceNote}` : ''}.
+              </p>
+            )}
             <p className="pt-2 text-center text-[11px] font-mono uppercase tracking-[0.06em] text-white/45">
               {content.systemsEvaluated.slice(0, 4).join(' · ')}
             </p>
@@ -163,7 +177,7 @@ export function ProfileOverlay({
                   </button>
                   {isOpen && (
                     <p className="mt-1.5 text-[13px] leading-[1.55] text-white/70">
-                      {faq.answer}
+                      {faq.id === 'cost' ? withStartingPrice(faq.answer) : faq.answer}
                     </p>
                   )}
                 </div>
@@ -181,6 +195,16 @@ export function ProfileOverlay({
           >
             START PILOT
           </button>
+          {hasBooking() && (
+            <a
+              href={BUSINESS.bookingUrl}
+              target="_blank"
+              rel="noopener"
+              className="min-h-11 px-2 inline-flex items-center text-white hover:text-[#d4944c] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              BOOK A CALL
+            </a>
+          )}
           <button
             type="button"
             onClick={onOpenFullIndex}
@@ -204,5 +228,85 @@ export function ProfileOverlay({
         </div>
       </div>
     </motion.div>
+  );
+}
+
+function AboutPanel() {
+  const { owner, ownWork, ownAiProject } = BUSINESS;
+  return (
+    <div className="space-y-6 text-left">
+      <div className="flex items-center gap-4">
+        {owner.photo && (
+          <img
+            src={basePath() + owner.photo.replace(/^\//, '')}
+            alt={`Portrait of ${owner.name}`}
+            width={72}
+            height={72}
+            className="h-[72px] w-[72px] shrink-0 rounded-full object-cover"
+          />
+        )}
+        <div>
+          <h2 className="text-[20px] font-medium tracking-[-0.02em] text-white">{owner.name}</h2>
+          <p className="text-[13px] text-white/65">{owner.title}</p>
+          <p className="mt-0.5 text-[12px] text-white/45">{owner.location}</p>
+        </div>
+      </div>
+
+      <div className="space-y-3 text-[14px] leading-[1.6] text-white/80">
+        {owner.bio.map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+      </div>
+
+      <ul className="border-t border-white/15 pt-3 space-y-1.5 text-[13px]">
+        {owner.career.map((c) => (
+          <li key={c.years + c.org} className="grid grid-cols-12 gap-3">
+            <span className="col-span-3 font-mono text-[11px] text-[#d4944c]">{c.years}</span>
+            <span className="col-span-9 text-white/80">
+              {c.role}, <span className="text-white/55">{c.org}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {hasOwnAiProject() && (
+        <div className="border-t border-white/15 pt-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#d4944c]">My own AI project</p>
+          <h3 className="mt-1 text-[15px] font-medium text-white">{ownAiProject.title}</h3>
+          {ownAiProject.client && <p className="text-[12px] text-white/50">{ownAiProject.client}</p>}
+          <p className="mt-1 text-[13px] text-white/75">{ownAiProject.summary}</p>
+          {ownAiProject.result && <p className="mt-1 text-[13px] text-white">{ownAiProject.result}</p>}
+          {ownAiProject.url && (
+            <a href={ownAiProject.url} target="_blank" rel="noopener" className="mt-1 inline-block text-[12px] text-white/70 underline underline-offset-4 hover:text-white">
+              Read more
+            </a>
+          )}
+        </div>
+      )}
+
+      <div className="border-t border-white/15 pt-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#d4944c]">From my own automation work</p>
+        <ul className="mt-2 space-y-3">
+          {ownWork.map((w) => (
+            <li key={w.title} className="text-[13px] leading-[1.5]">
+              <a href={w.url} target="_blank" rel="noopener" className="font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                {w.title}
+              </a>
+              <span className="text-white/45"> · {w.context}</span>
+              <p className="text-white/55">Before: {w.before}</p>
+              <p className="text-white/80">After: {w.after}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className="flex flex-wrap gap-4 text-[12px]">
+        {owner.links.map((l) => (
+          <a key={l.url} href={l.url} target="_blank" rel="noopener" className="text-white/70 underline underline-offset-4 hover:text-white">
+            {l.label}
+          </a>
+        ))}
+      </p>
+    </div>
   );
 }

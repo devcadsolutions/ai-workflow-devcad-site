@@ -17,6 +17,14 @@
 - Mobile rendering was checked at 390 px; the case-study carousel and matching detail opened without horizontal overflow, and the requested disclaimer text is absent.
 - Previous release retained at `/root/.hermes/domain-staging/ai-practical-public.incoming-66cc737` for rollback.
 
+## Business details
+
+Booking link, pilot starting price, owner photo, your own AI project and the
+privacy-notice retention period live in `src/content/business.ts`. Empty
+values are hidden on the site; fill them in and rebuild. The privacy notice
+(`/privacy/`, `src/content/privacy.ts`) adapts to whether `VITE_FORM_ENDPOINT`
+and `VITE_PLAUSIBLE_DOMAIN` are set, so rebuild after changing either.
+
 ## nginx config (one-time change)
 
 The container must use `deploy/nginx.conf`, which adds gzip, cache headers,
