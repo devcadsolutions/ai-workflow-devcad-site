@@ -211,6 +211,7 @@ export default function App() {
             setOverlayMode(mode);
           }}
           onInquiryToggle={() => {
+            if (overlayMode !== 'inquiry') trackWorkflowEvent('cta_clicked', 'header_discuss');
             setSelectedWorkflow(null);
             setOverlayMode((prev) => (prev === 'inquiry' ? 'carousel' : 'inquiry'));
           }}
@@ -222,12 +223,51 @@ export default function App() {
 
         <main>
           {overlayMode === 'carousel' && (
-            <div className="sr-only" aria-live="polite">
-              <h1>Practical AI workflows that keep people in control</h1>
-              {activeWorkflow && (
-                <p>{activeWorkflow.sampleBusiness}: {joinSentences(activeWorkflow.title, activeWorkflow.plainOutcome)}</p>
-              )}
-            </div>
+            <>
+              {/* Visible value proposition and next step above the 3D cards. */}
+              <section
+                aria-labelledby="hero-title"
+                className="pointer-events-none fixed inset-x-0 top-[72px] z-10 px-5 text-center sm:top-[78px] [@media(min-width:640px)_and_(max-height:820px)]:top-[64px]"
+              >
+                <h1
+                  id="hero-title"
+                  className="mx-auto max-w-3xl text-[clamp(1.35rem,2.6vw,2.15rem)] [@media(min-width:640px)_and_(max-height:820px)]:text-[1.5rem] font-medium leading-[1.1] tracking-[-0.035em] text-white"
+                >
+                  Practical AI workflows that keep people in control
+                </h1>
+                <p className="mx-auto mt-2 max-w-2xl text-[13px] leading-[1.5] text-white/65 sm:text-[14px] [@media(min-width:640px)_and_(max-height:820px)]:hidden">
+                  AI drafts the routine quotes, replies and admin checks. Your team approves every send.
+                </p>
+                <div className="pointer-events-auto mt-3 [@media(min-width:640px)_and_(max-height:820px)]:mt-1 inline-flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackWorkflowEvent('cta_clicked', 'hero_discuss');
+                      setOverlayMode('inquiry');
+                    }}
+                    className="min-h-11 px-4 rounded-[4px] bg-white text-[13px] font-medium text-[#111111] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    Tell us what slows your team down
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackWorkflowEvent('cta_clicked', 'hero_cases');
+                      setSelectedCaseIndex(0);
+                      setOverlayMode('cases');
+                    }}
+                    className="min-h-11 px-1 text-[13px] text-white/75 underline decoration-white/30 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    See {featuredItems.length} reported results
+                  </button>
+                </div>
+              </section>
+              <div className="sr-only" aria-live="polite">
+                {activeWorkflow && (
+                  <p>{activeWorkflow.sampleBusiness}: {joinSentences(activeWorkflow.title, activeWorkflow.plainOutcome)}</p>
+                )}
+              </div>
+            </>
           )}
           <AnimatePresence mode="wait">
             {overlayMode === 'profile' && (

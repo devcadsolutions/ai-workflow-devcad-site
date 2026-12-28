@@ -325,57 +325,6 @@ export function ContactSection({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <div>
-                  <label htmlFor="inquiry-company" className="block text-[13px] font-medium text-[#1c1a18]">
-                    Company <span className="text-[#393430]/60 font-normal">(optional)</span>
-                  </label>
-                  <input
-                    id="inquiry-company"
-                    name="company"
-                    type="text"
-                    autoComplete="organization"
-                    value={company}
-                    onFocus={markStarted}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Company name"
-                    className="mt-1.5 w-full h-[46px] px-3.5 rounded-[10px] bg-[#fffffe] border border-[#b1b2b6] text-[15px] text-[#1c1a18] placeholder:text-[#b1b2b6] focus:outline-none focus:border-[#333333]"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="inquiry-tools" className="block text-[13px] font-medium text-[#1c1a18]">
-                    Tools used <span className="text-[#393430]/60 font-normal">(optional)</span>
-                  </label>
-                  <input
-                    id="inquiry-tools"
-                    name="toolsUsed"
-                    type="text"
-                    value={toolsUsed}
-                    onFocus={markStarted}
-                    onChange={(e) => setToolsUsed(e.target.value)}
-                    placeholder="e.g., Gmail, Sheets, Open Dental"
-                    className="mt-1.5 w-full h-[46px] px-3.5 rounded-[10px] bg-[#fffffe] border border-[#b1b2b6] text-[15px] text-[#1c1a18] placeholder:text-[#b1b2b6] focus:outline-none focus:border-[#333333]"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="inquiry-frequency" className="block text-[13px] font-medium text-[#1c1a18]">
-                    Approximate frequency
-                  </label>
-                  <input
-                    id="inquiry-frequency"
-                    name="frequency"
-                    type="text"
-                    value={frequency}
-                    onFocus={markStarted}
-                    onChange={(e) => setFrequency(e.target.value)}
-                    placeholder="e.g., 30 / week"
-                    className="mt-1.5 w-full h-[46px] px-3.5 rounded-[10px] bg-[#fffffe] border border-[#b1b2b6] text-[15px] text-[#1c1a18] placeholder:text-[#b1b2b6] focus:outline-none focus:border-[#333333]"
-                  />
-                </div>
-              </div>
-
               <div>
                 <label htmlFor="inquiry-use-case" className="block text-[13px] font-medium text-[#1c1a18]">
                   Workflow focus
@@ -434,6 +383,64 @@ export function ContactSection({
                   </p>
                 )}
               </div>
+
+              {/* Optional fields stay folded so the form looks as short as it is. */}
+              <details className="group rounded-[10px] border border-[#e4e1da] px-4 py-3 open:pb-4">
+                <summary className="cursor-pointer list-none text-[13px] font-medium text-[#1c1a18] marker:hidden">
+                  <span className="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span>{' '}
+                  Add company, tools and frequency <span className="text-[#393430]/60 font-normal">(optional, helps us scope faster)</span>
+                </summary>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                  <div>
+                    <label htmlFor="inquiry-company" className="block text-[13px] font-medium text-[#1c1a18]">
+                      Company <span className="text-[#393430]/60 font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="inquiry-company"
+                      name="company"
+                      type="text"
+                      autoComplete="organization"
+                      value={company}
+                      onFocus={markStarted}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder="Company name"
+                      className="mt-1.5 w-full h-[46px] px-3.5 rounded-[10px] bg-[#fffffe] border border-[#b1b2b6] text-[15px] text-[#1c1a18] placeholder:text-[#b1b2b6] focus:outline-none focus:border-[#333333]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="inquiry-tools" className="block text-[13px] font-medium text-[#1c1a18]">
+                      Tools used <span className="text-[#393430]/60 font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="inquiry-tools"
+                      name="toolsUsed"
+                      type="text"
+                      value={toolsUsed}
+                      onFocus={markStarted}
+                      onChange={(e) => setToolsUsed(e.target.value)}
+                      placeholder="e.g., Gmail, Sheets, Open Dental"
+                      className="mt-1.5 w-full h-[46px] px-3.5 rounded-[10px] bg-[#fffffe] border border-[#b1b2b6] text-[15px] text-[#1c1a18] placeholder:text-[#b1b2b6] focus:outline-none focus:border-[#333333]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="inquiry-frequency" className="block text-[13px] font-medium text-[#1c1a18]">
+                      Approximate frequency <span className="text-[#393430]/60 font-normal">(optional)</span>
+                    </label>
+                    <input
+                      id="inquiry-frequency"
+                      name="frequency"
+                      type="text"
+                      value={frequency}
+                      onFocus={markStarted}
+                      onChange={(e) => setFrequency(e.target.value)}
+                      placeholder="e.g., 30 / week"
+                      className="mt-1.5 w-full h-[46px] px-3.5 rounded-[10px] bg-[#fffffe] border border-[#b1b2b6] text-[15px] text-[#1c1a18] placeholder:text-[#b1b2b6] focus:outline-none focus:border-[#333333]"
+                    />
+                  </div>
+                </div>
+              </details>
 
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <button
