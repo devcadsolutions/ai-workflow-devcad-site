@@ -2,9 +2,9 @@
 
 ## Automatic deploys from GitHub
 
-`.github/workflows/deploy-vps.yml` builds the site (`VITE_STATIC_SITE=true npm run build`) on every push to `main`, or by hand from the Actions tab, and deploys it to the `devcad-ai` container: it stages the files next to the mounted folder, swaps them in, restarts only `devcad-ai`, checks `https://ai.devcad.tech/` and its assets, and swaps the previous release back if a check fails. The 3 newest previous releases are kept as `ai-practical-public.prev-*`.
+The site is deployed by `.github/workflows/deploy-ai.yml` in `devcadsolutions/devcad-site`, which holds the VPS secrets. Every hour it checks this repo's `main`; if a commit isn't live yet it runs `npm ci`, `npm run lint`, `npm test` and `npm run build:static`, stages the files next to the folder mounted into `devcad-ai`, installs `deploy/nginx.conf` into the container (after testing it with `nginx -t` in a throwaway container of the same image), restarts only `devcad-ai`, and checks the home page, its assets, the section pages and the security headers. If a check fails it puts back the previous files and nginx config. The 3 newest previous releases are kept as `ai-practical-public.prev-*`, and the live commit is recorded in `ai-practical-public.deployed-sha`.
 
-It needs the repository secrets `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY` (the same values as in `devcad-site`). Until they are set, the run skips the deploy and finishes green.
+To deploy right away, or to test without changing the live site, run "Deploy ai.devcad.tech to VPS" by hand from devcad-site's Actions tab (with the `dry_run` box for a test). This repo's own `deploy-vps.yml` is kept only for reference and runs by hand; don't add VPS secrets here.
 
 ## Live target
 
@@ -31,9 +31,9 @@ values are hidden on the site; fill them in and rebuild. The privacy notice
 (`/privacy/`, `src/content/privacy.ts`) adapts to whether `VITE_FORM_ENDPOINT`
 and `VITE_PLAUSIBLE_DOMAIN` are set, so rebuild after changing either.
 
-## nginx config (one-time change)
+## nginx config
 
-The container must use `deploy/nginx.conf`, which adds gzip, cache headers,
+The deploy installs `deploy/nginx.conf` on every run, so the manual steps below are only needed if you'd rather mount it. The container must use `deploy/nginx.conf`, which adds gzip, cache headers,
 security headers (HSTS, CSP and others), the section URLs (`/workflows/`,
 `/case-studies/`, `/about/`, `/services/`, `/faq/`, `/contact/`) and a real 404 page.
 

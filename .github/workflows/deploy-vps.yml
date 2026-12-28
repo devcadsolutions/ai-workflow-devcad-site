@@ -1,7 +1,8 @@
-# Builds the site and deploys it to ai.devcad.tech on the VPS.
-#
-# Runs on every push to `main`, and by hand from the Actions tab (Run workflow).
-# Until the three secrets below are added, the run skips the deploy and finishes green.
+# NOT USED: ai.devcad.tech is deployed by devcadsolutions/devcad-site's
+# `.github/workflows/deploy-ai.yml`, which uses the VPS secrets saved there,
+# builds with `npm run build:static`, installs deploy/nginx.conf and picks up new
+# commits on `main` every hour. This older workflow now runs only by hand; don't
+# add VPS secrets to this repo, or the two deploys could overwrite each other.
 #
 # On the VPS it stages the new files next to the folder mounted into the `devcad-ai`
 # container, swaps them in, restarts only `devcad-ai`, then checks the public site.
@@ -21,8 +22,6 @@
 name: Deploy ai.devcad.tech to VPS
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
