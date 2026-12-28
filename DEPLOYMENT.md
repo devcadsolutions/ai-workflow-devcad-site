@@ -17,11 +17,37 @@ It needs the repository secrets `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY` (the sa
 ## Current release
 
 - Git revision: `66cc737` (includes the actual-case-study carousel and removes the overlay disclaimer)
-- Build: `VITE_STATIC_SITE=true npm run build`
+- Build: `npm run build:static` (Vite build, then `scripts/prerender.ts` writes one pre-rendered page per section plus `sitemap.xml`, `robots.txt` and `404.html`, then `scripts/precompress.mjs` writes `.gz` copies). Optional settings (`VITE_CONTACT_EMAIL`, `VITE_FORM_ENDPOINT`, `VITE_PLAUSIBLE_DOMAIN`) are described in `.env.example`.
 - Public root canonical: `https://ai.devcad.tech/`
 - Files were staged and checked against SHA-256 before promotion. The 21-file public manifest matched after deployment; HTTPS returned 200, HTTP redirected to HTTPS, and the main site `https://devcad.tech/` remained 200.
 - Mobile rendering was checked at 390 px; the case-study carousel and matching detail opened without horizontal overflow, and the requested disclaimer text is absent.
 - Previous release retained at `/root/.hermes/domain-staging/ai-practical-public.incoming-66cc737` for rollback.
+
+## Business details
+
+Booking link, pilot starting price, owner photo, your own AI project and the
+privacy-notice retention period live in `src/content/business.ts`. Empty
+values are hidden on the site; fill them in and rebuild. The privacy notice
+(`/privacy/`, `src/content/privacy.ts`) adapts to whether `VITE_FORM_ENDPOINT`
+and `VITE_PLAUSIBLE_DOMAIN` are set, so rebuild after changing either.
+
+## nginx config (one-time change)
+
+The container must use `deploy/nginx.conf`, which adds gzip, cache headers,
+security headers (HSTS, CSP and others), the section URLs (`/workflows/`,
+`/case-studies/`, `/about/`, `/services/`, `/faq/`, `/contact/`) and a real 404 page.
+
+1. Copy `deploy/nginx.conf` to the VPS, e.g. `/root/.hermes/domain-staging/devcad-ai-nginx.conf`.
+2. Recreate only `devcad-ai` with one extra read-only mount:
+   `-v /root/.hermes/domain-staging/devcad-ai-nginx.conf:/etc/nginx/conf.d/default.conf:ro`
+   (keep the existing html mount, Traefik labels and network unchanged).
+3. Check: `docker exec devcad-ai nginx -t`, then
+   `curl -sI -H 'Accept-Encoding: gzip' https://ai.devcad.tech/` shows `content-encoding: gzip`,
+   `strict-transport-security` and `cache-control`, and `https://ai.devcad.tech/faq/` returns 200.
+
+The config uses `add_header_inherit merge`, which needs nginx 1.29.3 or newer
+(the current `nginx:alpine` image is fine). If you add a third-party script or
+form service, add its host to the Content-Security-Policy line.
 
 ## Updating or rolling back
 

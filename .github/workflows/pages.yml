@@ -24,9 +24,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build -- --base=/ai-workflow-devcad-site/
         env:
           VITE_STATIC_SITE: 'true'
+      - run: npx tsx scripts/prerender.ts dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

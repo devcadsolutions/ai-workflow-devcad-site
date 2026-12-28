@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, ExternalLink, X } from 'lucide-react';
-import { CASE_STUDIES } from '../content/caseStudies';
+import { CASE_STUDIES, caseImageSmall } from '../content/caseStudies';
+import { BUSINESS, hasOwnAiProject } from '../content/business';
 
 interface CaseStudiesOverlayProps {
   initialIndex: number;
@@ -58,6 +59,22 @@ export function CaseStudiesOverlay({ initialIndex, onDiscuss, onClose }: CaseStu
           </div>
         </header>
 
+        {hasOwnAiProject() && (
+          <section aria-label="Our own project" className="mt-5 border border-[#d4944c]/40 bg-[#d4944c]/[0.06] p-5 sm:p-6">
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#d4944c]">
+              Our own project{BUSINESS.ownAiProject.client ? ` · ${BUSINESS.ownAiProject.client}` : ''}
+            </p>
+            <h2 className="mt-1 text-[clamp(1.2rem,2.4vw,1.6rem)] font-medium tracking-[-0.03em]">{BUSINESS.ownAiProject.title}</h2>
+            <p className="mt-2 max-w-3xl text-[14px] leading-[1.6] text-white/75">{BUSINESS.ownAiProject.summary}</p>
+            {BUSINESS.ownAiProject.result && <p className="mt-2 text-[14px] text-white">{BUSINESS.ownAiProject.result}</p>}
+            {BUSINESS.ownAiProject.url && (
+              <a href={BUSINESS.ownAiProject.url} target="_blank" rel="noopener" className="mt-2 inline-block text-[13px] text-white/75 underline underline-offset-4 hover:text-white">
+                Read more
+              </a>
+            )}
+          </section>
+        )}
+
         <div
           role="tablist"
           aria-label="Choose a case study"
@@ -109,7 +126,7 @@ export function CaseStudiesOverlay({ initialIndex, onDiscuss, onClose }: CaseStu
           <figure className="relative isolate aspect-[1.95/1] min-h-[300px] overflow-hidden bg-[#171717] max-sm:aspect-[1/1.05]">
             <img
               src={activeCase.image}
-              srcSet={`${activeCase.image.replace('w=1800', 'w=768')} 768w, ${activeCase.image.replace('w=1800', 'w=1280')} 1280w, ${activeCase.image} 1800w`}
+              srcSet={`${caseImageSmall(activeCase.image)} 800w, ${activeCase.image} 1600w`}
               sizes="(max-width: 1024px) 92vw, 1152px"
               alt={activeCase.imageAlt}
               loading="eager"

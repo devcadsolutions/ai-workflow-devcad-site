@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "build:static": "VITE_STATIC_SITE=true vite build && tsx scripts/prerender.ts && node scripts/precompress.mjs",
+    "test": "tsx --test src/utils/*.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

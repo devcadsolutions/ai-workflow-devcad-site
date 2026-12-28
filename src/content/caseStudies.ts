@@ -1,3 +1,5 @@
+import { basePath } from '../utils/routes';
+
 export interface CaseStudySource {
   label: string;
   url: string;
@@ -30,6 +32,16 @@ export interface CaseStudy {
   sources: CaseStudySource[];
 }
 
+/** Self-hosted, pre-optimised WebP (1600px wide, with a -800 variant). */
+export function caseImage(id: string): string {
+  return `${basePath()}images/cases/${id}.webp`;
+}
+
+/** Smaller 800px variant of a case-study image. */
+export function caseImageSmall(image: string): string {
+  return image.replace(/\.webp$/, '-800.webp');
+}
+
 export const CASE_STUDIES: readonly CaseStudy[] = [
   {
     id: 'phone-leads', short: 'Phone leads', category: 'Fitness · incoming leads',
@@ -43,7 +55,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Track answered calls, qualified leads, tours booked, joins, and staff time returned.',
     evidence: 'Operator interview · B',
     caveat: 'Reported figure; no independent audit. The interview does not state the measurement period, define a qualified lead, or report conversion to tours or paying members.',
-    image: 'https://images.unsplash.com/photo-1716057394779-31f8589f0f7d?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('phone-leads'),
     imageAlt: 'Illustrative gym floor with rows of strength machines', imageCredit: 'Emin Mamedov / Unsplash',
     imageSource: 'https://unsplash.com/photos/a-gym-with-a-lot-of-machines-in-it-4uWjLPbz6Sw', pilotUseCase: 'Sales inquiry',
     sources: [
@@ -62,7 +74,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Measure prep time, replies, booked calls, edits, and closes; review claims and pricing.',
     evidence: 'Sales author self-report · C',
     caveat: 'Promotional, unverified self-report. “Same number of closed deals” is asserted but no baseline, timeframe, or records are supplied.',
-    image: 'https://images.unsplash.com/photo-1616587895732-f87efbef341a?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('sales-time'),
     imageAlt: 'Illustrative salesperson working at a laptop', imageCredit: 'Unsplash contributor',
     imageSource: 'https://unsplash.com/photos/woman-in-white-long-sleeve-shirt-using-black-laptop-computer-2xIYrhMexG8', pilotUseCase: 'Sales inquiry',
     sources: [{ label: 'Original post', url: 'https://www.reddit.com/r/GrowthHacking/comments/1u9ypu9/my_sales_process_is_80_automated_by_ai_it_saves/' }],
@@ -79,7 +91,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Measure safe resolutions, response time, CSAT, escalation accuracy, and cost per ticket.',
     evidence: 'Service-provider self-report · C',
     caveat: 'A single client case posted by the builder; no client confirmation or underlying support dashboard is linked. “CSAT +18%” is not defined as percent or percentage points.',
-    image: 'https://images.unsplash.com/vector-1785461493469-c5863818ae0a?fm=jpg&w=1800&q=85',
+    image: caseImage('support'),
     imageAlt: 'Brand-neutral illustration of a customer-support agent with headset and laptop', imageCredit: 'Unsplash illustration',
     imageSource: 'https://unsplash.com/illustrations/customer-service-agent-with-headset-and-laptop-wRTv1ujglGU', pilotUseCase: 'Support request',
     sources: [{ label: 'Original post', url: 'https://www.reddit.com/r/smallbusiness/comments/1r8xzqu/we_automated_80_of_a_clients_support_tickets/' }],
@@ -96,7 +108,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Track indexed pages, qualified organic traffic, conversions, and revenue—not article count.',
     evidence: 'Publisher self-report · C',
     caveat: 'The site had 500+ referring domains; CRO and expertise changes were concurrent. Revenue growth cannot be attributed to AI publishing alone.',
-    image: 'https://images.unsplash.com/photo-1644030691460-5b7f81f111c1?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('publishing'),
     imageAlt: 'Illustrative open notebook, pen, glasses, and coffee', imageCredit: 'Unsplash contributor',
     imageSource: 'https://unsplash.com/photos/a-notebook-with-a-pen-glasses-and-a-cup-of-coffee-M7DAgIEBQL8', pilotUseCase: 'Other workflow',
     sources: [{ label: 'Original post', url: 'https://www.reddit.com/r/DigitalMarketing/comments/16fwzya/case_study_ai_content_site_from_217m_to_2836m_in/' }],
@@ -113,7 +125,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Review image accuracy and policy fit; measure cost per approved listing and returns.',
     evidence: 'Founder post self-report · C',
     caveat: 'The post contains conflicting SKU and timeline figures; the $27,500 is a quote, not a documented payment. Validate before quoting publicly.',
-    image: 'https://images.unsplash.com/photo-1779907391045-002a6cafefa2?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('product-images'),
     imageAlt: 'Illustrative hands adjusting a shirt on a mannequin', imageCredit: 'Md Ishak Rahman / Unsplash',
     imageSource: 'https://unsplash.com/photos/hands-adjusting-a-blue-plaid-shirt-on-a-mannequin-GYfKi-ismUc', pilotUseCase: 'Other workflow',
     sources: [{ label: 'Original post', url: 'https://www.reddit.com/r/Entrepreneur/comments/1q66fin/bootstrapped_a_fashion_brand_to_50kmonth_how_ai/' }],
@@ -130,7 +142,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Track cycle time, escaped defects, rework, and customer impact—not output alone.',
     evidence: 'Named CTO conference talk · B',
     caveat: 'A reported three-month comparison, not an independently audited experiment. Team size and work mix differ; output is not revenue.',
-    image: 'https://images.unsplash.com/photo-1778146476147-5f8d4bd03c79?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('engineering'),
     imageAlt: 'Illustrative laptop displaying source code on a desk', imageCredit: 'Unsplash contributor',
     imageSource: 'https://unsplash.com/photos/laptop-and-phone-on-a-desk-with-coding-software-open-oYzjGQ7LCVE', pilotUseCase: 'Other workflow',
     sources: [{ label: 'Conference talk', url: 'https://www.youtube.com/watch?v=VMemhtlsoNk' }],
@@ -147,7 +159,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Measure quality and hours saved; require sign-off for customer, hiring, or spending decisions.',
     evidence: 'Founder walkthrough with commercial links · B/C',
     caveat: 'Self-reported metrics; the video promotes AI tools and consulting. “Capacity” and the $45K cost figure need definitions and records.',
-    image: 'https://images.unsplash.com/photo-1758691737124-05c5bffe46f0?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('agency-operations'),
     imageAlt: 'Illustrative diverse team reviewing work together around a laptop', imageCredit: 'Unsplash contributor',
     imageSource: 'https://unsplash.com/photos/diverse-team-collaborating-around-a-laptop-in-office-yd_RKGH_RH4', pilotUseCase: 'Operations reporting',
     sources: [{ label: 'Founder walkthrough', url: 'https://www.youtube.com/watch?v=-9XW_7byOCw' }],
@@ -164,7 +176,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Measure draft time, edits, pricing errors, turnaround, and wins; keep human sign-off.',
     evidence: 'Customer story published by a software vendor · B',
     caveat: 'Qualitative time claim; the video does not publish measured before/after averages. Planned production growth is not an agent outcome.',
-    image: 'https://images.unsplash.com/photo-1759990251929-ebf42d0bb6a3?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('proposals'),
     imageAlt: 'Illustrative sculptor working stone by hand', imageCredit: 'Vikram Singh / Unsplash',
     imageSource: 'https://unsplash.com/photos/sculpture-of-a-man-carving-stone-with-hammer-and-chisel-F6e8X7HlylU', pilotUseCase: 'Sales inquiry',
     sources: [{ label: 'Customer story', url: 'https://www.youtube.com/watch?v=7cEiYzxLfP8' }],
@@ -181,7 +193,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Measure forecast error, availability, spoilage, excess stock, and overrides.',
     evidence: 'Vendor-produced customer case video · B/C',
     caveat: 'Metrics are presented by the solution vendor; no independent audit or comparison period is given in the video summary.',
-    image: 'https://images.unsplash.com/photo-1775227612415-4569328d9631?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('inventory'),
     imageAlt: 'Illustrative fresh bell peppers and tomatoes at a market', imageCredit: 'Unsplash contributor',
     imageSource: 'https://unsplash.com/photos/fresh-produce-including-bell-peppers-and-tomatoes-at-market-sD6exbeLBb4', pilotUseCase: 'Operations reporting',
     sources: [{ label: 'Vendor case video', url: 'https://www.youtube.com/watch?v=IE2MLx5zdZQ' }],
@@ -198,7 +210,7 @@ export const CASE_STUDIES: readonly CaseStudy[] = [
     firstTest: 'Measure activation, repeat use, retention, margin, and acquisition cost.',
     evidence: 'Founder interview · B/C',
     caveat: 'Founder-reported, not independently audited. This is a product-company growth story, not a customer-result case; the ad-production problem is the product’s target, not a measured customer outcome.',
-    image: 'https://images.unsplash.com/photo-1781127445209-f02336fa36a0?auto=format&fit=crop&w=1800&q=85',
+    image: caseImage('ai-ad-studio'),
     imageAlt: 'Illustrative video crew preparing a camera on a studio set', imageCredit: 'Unsplash contributor',
     imageSource: 'https://unsplash.com/photos/professional-video-cameras-and-crew-working-on-a-studio-set-w9cXyqluI8g', pilotUseCase: 'Other workflow',
     sources: [{ label: 'Founder interview', url: 'https://www.youtube.com/watch?v=fooB1mAsaxI' }],

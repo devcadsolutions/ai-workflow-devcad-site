@@ -15,7 +15,7 @@ import {
   createShowcaseCardMaterial,
 } from './showcaseShaders';
 
-export type StudioOverlayMode = 'carousel' | 'profile' | 'full' | 'detail' | 'inquiry' | 'cases';
+export type StudioOverlayMode = 'carousel' | 'profile' | 'full' | 'detail' | 'inquiry' | 'cases' | 'privacy';
 
 interface ShowcaseCanvasProps {
   items: ShowcaseItem[];

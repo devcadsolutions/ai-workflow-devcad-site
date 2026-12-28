@@ -3,6 +3,12 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import type { ShowcaseItem } from '../content/showcaseItems';
 import type { StudioOverlayMode } from '../three/ShowcaseCanvas';
 import type { ProfileTab } from './ProfileOverlay';
+import { hrefFor } from '../utils/routes';
+
+/** Let ctrl/cmd/shift/middle clicks open the link normally; handle plain clicks in-app. */
+function isPlainClick(e: React.MouseEvent): boolean {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
 
 interface StudioHudProps {
   brandWordmark: string;
@@ -44,11 +50,13 @@ export function StudioHud({
   const navItems: Array<{
     key: string;
     label: string;
+    href: string;
     active: boolean;
     onClick: () => void;
   }> = [
     {
       key: 'showcase',
+      href: hrefFor('/'),
       label: 'Showcase',
       active: isFeatured,
       onClick: () => {
@@ -58,6 +66,7 @@ export function StudioHud({
     },
     {
       key: 'workflows',
+      href: hrefFor('/workflows/'),
       label: 'Workflows',
       active: isFull,
       onClick: () => {
@@ -67,6 +76,7 @@ export function StudioHud({
     },
     {
       key: 'case-studies',
+      href: hrefFor('/case-studies/'),
       label: 'Case studies',
       active: isCases,
       onClick: () => {
@@ -76,6 +86,7 @@ export function StudioHud({
     },
     {
       key: 'profile',
+      href: hrefFor('/profile/'),
       label: 'Profile',
       active: isProfile && (profileTab === 'overview' || profileTab === 'proof'),
       onClick: () => {
@@ -84,7 +95,18 @@ export function StudioHud({
       },
     },
     {
+      key: 'about',
+      href: hrefFor('/about/'),
+      label: 'About',
+      active: isProfile && profileTab === 'about',
+      onClick: () => {
+        setMobileMenuOpen(false);
+        onOpenProfileTab('about');
+      },
+    },
+    {
       key: 'services',
+      href: hrefFor('/services/'),
       label: 'Services',
       active: isProfile && profileTab === 'services',
       onClick: () => {
@@ -94,6 +116,7 @@ export function StudioHud({
     },
     {
       key: 'faq',
+      href: hrefFor('/faq/'),
       label: 'FAQ',
       active: isProfile && profileTab === 'faq',
       onClick: () => {
@@ -108,16 +131,18 @@ export function StudioHud({
       {/* Persistent Top Header Bar (3-zone Top Bar Contract) */}
       <header className="fixed top-0 inset-x-0 z-20 h-14 px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-8 bg-black/92 border-b border-white/12 select-none">
         {/* Zone 1: Single-element Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => {
+        <a
+          href={hrefFor('/')}
+          onClick={(e) => {
+            if (!isPlainClick(e)) return;
+            e.preventDefault();
             setMobileMenuOpen(false);
             onHomeClick();
           }}
           className="min-h-11 px-1 sm:px-2 inline-flex items-center text-[10px] sm:text-[13px] font-medium uppercase tracking-[0.07em] text-white hover:text-white/80 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           {brandWordmark}
-        </button>
+        </a>
 
         {/* Zone 2: Concise Single-Line Primary Navigation */}
         <nav
@@ -125,10 +150,14 @@ export function StudioHud({
           className="hidden lg:flex items-center gap-7"
         >
           {navItems.map((item) => (
-            <button
+            <a
               key={item.key}
-              type="button"
-              onClick={item.onClick}
+              href={item.href}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                item.onClick();
+              }}
               aria-current={item.active ? 'page' : undefined}
               className={`text-[12px] font-medium tracking-[0.02em] pb-0.5 border-b transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
                 item.active
@@ -137,7 +166,7 @@ export function StudioHud({
               }`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -178,10 +207,14 @@ export function StudioHud({
           className="fixed top-14 inset-x-0 z-20 lg:hidden bg-black/95 border-b border-white/12 px-5 py-3 flex flex-wrap items-center gap-x-5 gap-y-2.5"
         >
           {navItems.map((item) => (
-            <button
+            <a
               key={item.key}
-              type="button"
-              onClick={item.onClick}
+              href={item.href}
+              onClick={(e) => {
+                if (!isPlainClick(e)) return;
+                e.preventDefault();
+                item.onClick();
+              }}
               aria-current={item.active ? 'page' : undefined}
               className={`min-h-11 px-2 text-[12px] font-medium py-2 border-b transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 item.active
@@ -190,7 +223,7 @@ export function StudioHud({
               }`}
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </nav>
       )}
